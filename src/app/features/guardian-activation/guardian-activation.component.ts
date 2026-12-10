@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -51,6 +52,8 @@ type ContactFilter = 'ALL' | 'AVAILABLE' | 'MISSING';
   templateUrl: './guardian-activation.component.html'
 })
 export class GuardianActivationComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
@@ -342,7 +345,7 @@ export class GuardianActivationComponent implements OnInit {
     this.resetSelection();
   }
 
-  createInvitations(): void {
+  async createInvitations(): Promise<void> {
     const schoolId = this.schoolId();
     const guardianIds = [...this.selectedIds()];
 
@@ -354,7 +357,7 @@ export class GuardianActivationComponent implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       `Se generarán ${guardianIds.length} invitaciones. Las invitaciones pendientes anteriores de esos tutores serán reemplazadas. ¿Continuar?`
     );
     if (!confirmed) {
@@ -386,13 +389,13 @@ export class GuardianActivationComponent implements OnInit {
       });
   }
 
-  createPasswordReset(status: GuardianActivationStatus): void {
+  async createPasswordReset(status: GuardianActivationStatus): Promise<void> {
     const schoolId = this.schoolId();
     if (schoolId === null || this.resettingGuardianId() !== null) {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       `Se generará un enlace para cambiar la contraseña de ${status.guardianName}. Al utilizarlo se cerrarán sus sesiones anteriores. ¿Continuar?`
     );
     if (!confirmed) {
@@ -448,13 +451,13 @@ export class GuardianActivationComponent implements OnInit {
     this.managedSessions.set([]);
   }
 
-  revokeIndividualSession(session: GuardianSessionAccess): void {
+  async revokeIndividualSession(session: GuardianSessionAccess): Promise<void> {
     const guardian = this.managedGuardian();
     if (guardian === null || this.revokingSessionId() !== null) {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       `Se cerrará la sesión “${session.deviceName ?? 'Navegador sin nombre'}”. ¿Continuar?`
     );
     if (!confirmed) {
@@ -480,7 +483,7 @@ export class GuardianActivationComponent implements OnInit {
       });
   }
 
-  revokeSelectedAccess(): void {
+  async revokeSelectedAccess(): Promise<void> {
     const schoolId = this.schoolId();
     const guardianIds = [...this.selectedIds()];
 
@@ -488,7 +491,7 @@ export class GuardianActivationComponent implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       `Se cerrarán las sesiones, se desactivarán los dispositivos y se cancelarán las invitaciones pendientes de ${guardianIds.length} tutor(es). ¿Continuar?`
     );
 
