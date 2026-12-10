@@ -28,15 +28,6 @@
   </div>
 }
 
-@if (loading()) {
-  <c-card>
-    <c-card-body>
-      <p class="text-body-secondary mb-0">
-        Cargando alumnos y tutores...
-      </p>
-    </c-card-body>
-  </c-card>
-} @else {
   @if (showGuardianForm()) {
     <div class="guardian-form mb-4">
       <c-card>
@@ -399,10 +390,11 @@
       </c-card>
 
   </div>
-  <button type="button" class="btn btn-outline-primary mb-3" [attr.aria-expanded]="showManagement()" (click)="showManagement.set(!showManagement())">
+  <button type="button" class="btn btn-outline-primary mb-3" [attr.aria-expanded]="showManagement()" (click)="toggleManagement()">
     {{ showManagement() ? 'Ocultar vinculaciones y notificaciones' : 'Administrar vinculaciones y notificaciones' }}
   </button>
   @if (showManagement()) {
+    @if (loading()) { <div class="text-body-secondary py-3" role="status">Cargando alumnos y tutores...</div> } @else {
 
 
   <app-guardian-notification-invitation [guardians]="guardians()">
