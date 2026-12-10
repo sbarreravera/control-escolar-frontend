@@ -21,10 +21,10 @@
       </div>
     } @else if (settings()) {
       @if (errorMessage(); as message) {
-        <div class="alert alert-danger" role="alert">{{ message }}</div>
+        <div class="alert alert-danger" role="alert" appFeedback="error">{{ message }}</div>
       }
       @if (successMessage(); as message) {
-        <div class="alert alert-success" role="status">{{ message }}</div>
+        <div class="alert alert-success" role="status" appFeedback="success">{{ message }}</div>
       }
 
       <div class="form-check form-switch mb-3">
