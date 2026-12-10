@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,6 +16,12 @@ import {
   styleUrl: './guardian-login.component.scss'
 })
 export class GuardianPasswordRecoveryComponent {
+  private readonly feedback=inject(FeedbackService);
+  private reportError(message:string | null):void {
+    this.errorMessage.set(message);
+    if(message) this.feedback.notify('error',message);
+  }
+
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -46,19 +53,19 @@ export class GuardianPasswordRecoveryComponent {
     }
 
     if (!schoolCode || !email) {
-      this.errorMessage.set(
+      this.reportError(
         'Captura el código de escuela y el correo que registraste.'
       );
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      this.errorMessage.set('Captura un correo electrónico válido.');
+      this.reportError('Captura un correo electrónico válido.');
       return;
     }
 
     this.submitting.set(true);
-    this.errorMessage.set(null);
+    this.reportError(null);
 
     try {
       await firstValueFrom(
@@ -68,8 +75,9 @@ export class GuardianPasswordRecoveryComponent {
         })
       );
       this.sent.set(true);
+      this.feedback.notify('success','Si el correo está registrado, recibirás un enlace de recuperación. Revisa también el correo no deseado.');
     } catch (error: unknown) {
-      this.errorMessage.set(this.resolveErrorMessage(error));
+      this.reportError(this.resolveErrorMessage(error));
     } finally {
       this.submitting.set(false);
     }
