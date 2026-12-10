@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import {
   ComponentFixture,
@@ -6,7 +5,7 @@ import {
 } from '@angular/core/testing';
 import {
   of,
-  throwError
+  Subject
 } from 'rxjs';
 import {
   afterEach,
@@ -308,62 +307,57 @@ describe('AccessScannerComponent', () => {
     ).not.toBeNull();
   });
 
-  it('should unlock secure mode with valid password', () => {
+  it('should finish USB capture without asking for a password or logging in again', () => {
     component.activateSecureMode();
-    component.requestUnlock();
+    component.usbForm.controls.qrToken.setValue('unfinished-token');
+    component.finishCapture();
 
-    component.unlockForm.controls.password.setValue(
-      'valid-test-password'
-    );
-
-    component.unlockSecureMode();
-
-    expect(
-      authServiceMock.login
-    ).toHaveBeenCalledWith(
-      authenticatedUser.email,
-      'valid-test-password'
-    );
-
-    expect(
-      component.secureModeActive()
-    ).toBe(false);
-
-    expect(
-      component.unlockRequested()
-    ).toBe(false);
+    expect(authServiceMock.login).not.toHaveBeenCalled();
+    expect(component.secureModeActive()).toBe(false);
+    expect(component.usbForm.controls.qrToken.value).toBe('');
+    expect(window.localStorage.getItem('control-escolar.secure-scan-mode')).toBeNull();
   });
 
-  it('should remain locked with invalid password', () => {
-    authServiceMock.login.mockReturnValue(
-      throwError(
-        () => new HttpErrorResponse({
-          status: 401
-        })
-      )
-    );
-
+  it('should finish camera capture and release the mode without reauthentication', () => {
+    component.selectCaptureMethod('QR_CAMERA');
     component.activateSecureMode();
-    component.requestUnlock();
+    const stop = vi.spyOn(component, 'stopCamera');
+    component.finishCapture();
 
-    component.unlockForm.controls.password.setValue(
-      'invalid-test-password'
-    );
+    expect(stop).toHaveBeenCalled();
+    expect(authServiceMock.login).not.toHaveBeenCalled();
+    expect(component.secureModeActive()).toBe(false);
+    expect(component.cameraActive()).toBe(false);
+  });
 
-    component.unlockSecureMode();
+  it('should finish a previously persisted camera session without a password', () => {
+    component.selectCaptureMethod('QR_CAMERA');
+    component.activateSecureMode();
+    const restored = TestBed.createComponent(AccessScannerComponent);
+    const instance = restored.componentInstance;
+    expect(instance.secureModeActive()).toBe(true);
+    instance.finishCapture();
+    expect(instance.secureModeActive()).toBe(false);
+    expect(authServiceMock.login).not.toHaveBeenCalled();
+    restored.destroy();
+  });
 
-    expect(
-      component.secureModeActive()
-    ).toBe(true);
+  it('should not finish while an access request is pending', () => {
+    const pending = new Subject<AccessEvent>();
+    accessEventServiceMock.scan.mockReturnValue(pending);
+    component.activateSecureMode();
+    component.usbForm.controls.qrToken.setValue('secure-test-token');
+    component.submitUsbToken();
 
-    expect(
-      component.unlockRequested()
-    ).toBe(true);
+    component.finishCapture();
+    expect(component.secureModeActive()).toBe(true);
+    expect(component.processing()).toBe(true);
 
-    expect(
-      component.unlockErrorMessage()
-    ).toBe(
-      'La contraseña es incorrecta.'
-    );
+    pending.next(accessEvent);
+    pending.complete();
+    component.finishCapture();
+    expect(component.secureModeActive()).toBe(false);
+    expect(authServiceMock.login).not.toHaveBeenCalled();
+    expect(accessEventServiceMock.scan).toHaveBeenCalledTimes(1);
   });
 });
