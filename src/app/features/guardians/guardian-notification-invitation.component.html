@@ -67,10 +67,8 @@
       </div>
 
       @if (errorMessage(); as message) {
-        <div
-          class="alert alert-danger mt-2"
-          role="alert"
-        >
+        <div class="alert alert-danger mt-2"
+          role="alert" appFeedback="error">
           {{ message }}
         </div>
       }
