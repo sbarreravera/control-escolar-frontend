@@ -17,10 +17,8 @@ import {
   CardBodyComponent,
   CardComponent,
   CardHeaderComponent,
-  ColComponent,
   FormControlDirective,
-  FormDirective,
-  RowComponent
+  FormDirective
 } from '@coreui/angular';
 import {
   finalize,
@@ -66,8 +64,6 @@ import { downloadDirectory } from '../directory/directory-download';
     ReactiveFormsModule,
     ExcelExportButtonComponent,
     GuardianNotificationInvitationComponent,
-    RowComponent,
-    ColComponent,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
@@ -108,7 +104,7 @@ export class GuardiansComponent implements OnInit {
   readonly studentGuardians =
     signal<StudentGuardian[]>([]);
 
-  readonly loading = signal(true);
+  readonly loading = signal(false);
   readonly loadingRelationships = signal(false);
   readonly submittingGuardian = signal(false);
   readonly editingGuardianId = signal<number | null>(null);
@@ -193,7 +189,6 @@ export class GuardiansComponent implements OnInit {
     });
 
   ngOnInit(): void {
-    this.loadData();
     this.directorySearch.pipe(debounceTime(350),takeUntilDestroyed(this.destroyRef))
       .subscribe(()=>this.loadDirectory(0));
     const schoolId=this.authService.currentUser()?.schoolId;
@@ -266,6 +261,11 @@ export class GuardiansComponent implements OnInit {
   openCreateGuardian():void {
     this.resetGuardianForm(); this.showGuardianForm.set(true);
     this.errorMessage.set(null); this.successMessage.set(null);
+  }
+
+  toggleManagement(): void {
+    this.showManagement.update(value=>!value);
+    if(this.showManagement()) this.loadData();
   }
 
   loadData(): void {
