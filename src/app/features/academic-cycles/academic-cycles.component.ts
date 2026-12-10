@@ -1,3 +1,5 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 ﻿import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -33,7 +35,7 @@ import { AcademicCycleService } from './academic-cycle.service';
 @Component({
   selector: 'app-academic-cycles',
   templateUrl: './academic-cycles.component.html',
-  imports: [
+  imports: [FeedbackDirective, ActionIconComponent, 
     ReactiveFormsModule,
     RowComponent,
     ColComponent,
