@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { GuardianRegistrationComponent } from './guardian-registration.component';
 import { GuardianRegistrationService } from './guardian-registration.service';
 import { GuardianDeviceEnrollmentService } from '../guardian-device-enrollment/guardian-device-enrollment.service';
@@ -11,12 +12,13 @@ describe('Guardian registration visible validation',()=>{
     const register=vi.fn();
     TestBed.configureTestingModule({imports:[GuardianRegistrationComponent],providers:[
       provideRouter([]),
-      {provide:GuardianRegistrationService,useValue:{register}},
+      {provide:GuardianRegistrationService,useValue:{register,listSchools:()=>of([])}},
       {provide:GuardianDeviceEnrollmentService,useValue:{}},
       {provide:FeedbackService,useValue:{notify}}
     ]});
     const fixture=TestBed.createComponent(GuardianRegistrationComponent);
     const component=fixture.componentInstance;
+    fixture.detectChanges();
     component.schoolCode.set('TEST');
     component.fullName.set('Tutor de prueba');
     component.email.set('tutor@example.com');
