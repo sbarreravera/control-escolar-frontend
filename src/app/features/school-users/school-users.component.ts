@@ -1,3 +1,6 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
+import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -31,7 +34,7 @@ type UserTab = 'ACTIVE' | 'ARCHIVED';
 @Component({
   selector: 'app-school-users',
   standalone: true,
-  imports: [
+  imports: [FeedbackDirective, ActionIconComponent, PasswordEyeComponent, 
     ReactiveFormsModule,
     DatePipe
   ],
