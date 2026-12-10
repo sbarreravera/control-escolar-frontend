@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -28,7 +29,7 @@ import { AccessMonitorService } from './access-monitor.service';
 @Component({
   selector: 'app-access-monitor',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [FeedbackDirective, CommonModule, ReactiveFormsModule],
   templateUrl: './access-monitor.component.html',
   styleUrl: './access-monitor.component.scss'
 })
