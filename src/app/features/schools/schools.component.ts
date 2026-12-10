@@ -1,3 +1,5 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -32,7 +34,7 @@ import { SchoolService } from './school.service';
 @Component({
   selector: 'app-schools',
   templateUrl: './schools.component.html',
-  imports: [
+  imports: [FeedbackDirective, PasswordEyeComponent, 
     ReactiveFormsModule,
     RowComponent,
     ColComponent,
