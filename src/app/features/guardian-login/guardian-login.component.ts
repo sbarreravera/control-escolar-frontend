@@ -1,3 +1,5 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
+import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,11 +15,17 @@ import {
 @Component({
   selector: 'app-guardian-login',
   standalone: true,
-  imports: [],
+  imports: [PasswordEyeComponent],
   templateUrl: './guardian-login.component.html',
   styleUrl: './guardian-login.component.scss'
 })
 export class GuardianLoginComponent {
+  private readonly feedback=inject(FeedbackService);
+  private reportError(message:string | null):void {
+    this.errorMessage.set(message);
+    if(message) this.feedback.notify('error',message);
+  }
+
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -73,13 +81,13 @@ export class GuardianLoginComponent {
 
     if (!schoolCode || !username || !password || this.submitting()) {
       if (!schoolCode || !username || !password) {
-        this.errorMessage.set('Completa escuela, usuario y contraseña.');
+        this.reportError('Completa escuela, usuario y contraseña.');
       }
       return;
     }
 
     this.submitting.set(true);
-    this.errorMessage.set(null);
+    this.reportError(null);
 
     try {
       const fcmToken = await this.firebaseMessagingService
@@ -95,7 +103,7 @@ export class GuardianLoginComponent {
         replaceUrl: true
       });
     } catch (error: unknown) {
-      this.errorMessage.set(this.resolveErrorMessage(error));
+      this.reportError(this.resolveErrorMessage(error));
     } finally {
       this.submitting.set(false);
     }
