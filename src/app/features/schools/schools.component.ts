@@ -1,3 +1,4 @@
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
@@ -35,7 +36,7 @@ import { SchoolService } from './school.service';
 @Component({
   selector: 'app-schools',
   templateUrl: './schools.component.html',
-  imports: [FeedbackDirective, PasswordEyeComponent, 
+  imports: [ActionIconComponent, FeedbackDirective, PasswordEyeComponent, 
     ReactiveFormsModule,
     RowComponent,
     ColComponent,
