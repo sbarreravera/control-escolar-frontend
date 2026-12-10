@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
@@ -41,6 +42,8 @@ type UserTab = 'ACTIVE' | 'ARCHIVED';
   templateUrl: './school-users.component.html'
 })
 export class SchoolUsersComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -265,6 +268,7 @@ export class SchoolUsersComponent implements OnInit {
 
     if (this.userForm.invalid) {
       this.userForm.markAllAsTouched();
+      this.feedback.notify('warning',this.userForm.hasError('passwordMismatch') ? 'Las contraseñas no coinciden.' : 'Revisa los campos obligatorios y los datos de la contraseña.');
       return;
     }
 
@@ -423,6 +427,7 @@ export class SchoolUsersComponent implements OnInit {
 
     if (this.restoreForm.invalid) {
       this.restoreForm.markAllAsTouched();
+      this.feedback.notify('warning',this.restoreForm.hasError('passwordMismatch') ? 'Las contraseñas no coinciden.' : 'Revisa los campos obligatorios y los datos de la contraseña.');
       return;
     }
 
