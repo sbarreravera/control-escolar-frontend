@@ -1,3 +1,5 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -43,7 +45,7 @@ interface CommunicationTemplate {
 @Component({
   selector: 'app-communications',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FeedbackDirective, ActionIconComponent, CommonModule, FormsModule],
   templateUrl: './communications.component.html',
   styleUrl: './communications.component.scss'
 })
