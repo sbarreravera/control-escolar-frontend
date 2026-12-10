@@ -55,6 +55,18 @@ export class AuthService {
     );
   }
 
+  requestPasswordReset(email: string): Observable<void> {
+    return this.requestCsrfToken().pipe(switchMap(() =>
+      this.http.post<void>('/api/v1/auth/password-reset/request', { email: email.trim() })
+    ));
+  }
+
+  completePasswordReset(token: string, password: string): Observable<void> {
+    return this.requestCsrfToken().pipe(switchMap(() =>
+      this.http.post<void>('/api/v1/auth/password-reset/complete', { token, password })
+    ), tap(() => this.clearLocalSession()));
+  }
+
   loadCurrentUser(): Observable<AuthenticatedUser> {
     return this.http
       .get<AuthenticatedUser>('/api/v1/auth/me')
