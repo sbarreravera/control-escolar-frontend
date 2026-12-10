@@ -78,7 +78,7 @@
 
           <div class="login-field">
             <label class="form-label" for="guardianPassword">Contraseña</label>
-            <input
+            <div class="password-field"><input #passwordField1
               id="guardianPassword"
               class="form-control"
               type="password"
@@ -87,7 +87,7 @@
               placeholder="Tu contraseña"
               [value]="password()"
               (input)="updatePassword($event)"
-            />
+            /><app-password-eye [field]="passwordField1"/></div>
           </div>
 
           <button
