@@ -11,19 +11,15 @@
 </div>
 
 @if (errorMessage()) {
-  <div
-    class="alert alert-danger"
-    role="alert"
-  >
+  <div class="alert alert-danger"
+    role="alert" appFeedback="error">
     {{ errorMessage() }}
   </div>
 }
 
 @if (successMessage()) {
-  <div
-    class="alert alert-success"
-    role="alert"
-  >
+  <div class="alert alert-success"
+    role="alert" appFeedback="success">
     {{ successMessage() }}
   </div>
 }
@@ -239,7 +235,7 @@
             <button type="button" class="btn btn-outline-secondary" (click)="clearDirectory()">Limpiar filtros</button>
             <app-excel-export-button [disabled]="!canExportDirectory()" [exporting]="exporting()" (download)="exportDirectory()" />
           </div>
-          @if (directoryError()) { <div class="alert alert-danger" role="alert">{{ directoryError() }}</div> }
+          @if (directoryError()) { <div class="alert alert-danger" role="alert" appFeedback="error">{{ directoryError() }}</div> }
           @if (directoryLoading()) {
             <div class="text-center py-5" role="status">Cargando tutores...</div>
           } @else if (directoryRows().length === 0) {
@@ -339,9 +335,7 @@
                             size="sm"
                             type="button"
                             (click)="startEditing(guardian)"
-                          >
-                            Editar
-                          </button>
+                           class="table-action-icon" aria-label="Editar" title="Editar"><app-action-icon name="edit"/></button>
 
                           @if (canDeleteGuardians()) {
                             <button
@@ -355,15 +349,7 @@
                                 deletingGuardianId() !== null
                               "
                               (click)="requestGuardianDeletion(guardian)"
-                            >
-                              @if (checkingDeletionGuardianId() === guardian.id) {
-                                Revisando...
-                              } @else if (deletingGuardianId() === guardian.id) {
-                                Eliminando...
-                              } @else {
-                                Eliminar
-                              }
-                            </button>
+                             class="table-action-icon" aria-label="Eliminar" title="Eliminar"><app-action-icon name="delete"/></button>
                           }
                         </div>
                       </td>
@@ -657,7 +643,7 @@
                     <td class="text-end">
                       <button
                         type="button"
-                        class="btn btn-outline-danger btn-sm"
+                        class="table-action-icon btn btn-outline-danger btn-sm"
                         [disabled]="
                           removingGuardianId() ===
                           relationship.guardianId
@@ -665,16 +651,7 @@
                         (click)="
                           removeRelationship(relationship)
                         "
-                      >
-                        @if (
-                          removingGuardianId() ===
-                          relationship.guardianId
-                        ) {
-                          Eliminando...
-                        } @else {
-                          Desvincular
-                        }
-                      </button>
+                       aria-label="Desvincular" title="Desvincular"><app-action-icon name="unlink"/></button>
                     </td>
                   </tr>
                 }
