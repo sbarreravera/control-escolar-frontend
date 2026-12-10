@@ -344,14 +344,14 @@ export class SchoolUsersComponent implements OnInit {
       });
   }
 
-  requestArchive(user: SchoolUser): void {
-    if (!user.archivable) {
-      return;
-    }
-
+  async requestArchive(user: SchoolUser): Promise<void> {
+    if (!user.archivable || this.busyUserId() !== null) return;
+    const confirmed=await this.feedback.confirm(
+      `¿Deseas eliminar a ${user.fullName}?\n\nPor motivos de auditoría, se conservarán sus datos y los registros históricos de entradas y salidas. Perderá el acceso y dejará de aparecer entre los usuarios activos.`
+    );
+    if (!confirmed || this.busyUserId() !== null) return;
     this.archiveCandidate.set(user);
-    this.errorMessage.set(null);
-    this.successMessage.set(null);
+    this.confirmArchive();
   }
 
   cancelArchive(): void {
