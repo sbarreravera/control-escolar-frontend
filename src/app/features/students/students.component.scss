@@ -35,7 +35,7 @@
   align-items: end;
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(15rem, 2fr) repeat(3, minmax(10rem, 1fr)) auto;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   margin-bottom: 1.25rem;
 }
 
@@ -46,6 +46,9 @@
 
 .filter-actions {
   display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .filter-actions button {
@@ -193,10 +196,7 @@
     grid-column: auto;
   }
 
-  .filter-actions,
-  .filter-actions button {
-    width: 100%;
-  }
+  .filter-actions { flex-wrap: wrap; }
 
   .table-footer {
     justify-items: start;
