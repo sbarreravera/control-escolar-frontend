@@ -419,7 +419,7 @@
 
     <div class="card mb-4">
       <div class="card-header d-flex justify-content-between align-items-center gap-2">
-        <strong>Historial de comunicaciones</strong>
+        <strong>{{ administrativeHistory ? 'Historial de comunicaciones' : 'Mis comunicaciones' }}</strong>
         <button
           type="button"
           class="btn btn-sm btn-outline-secondary"
@@ -429,11 +429,44 @@
           {{ loadingHistory ? 'Actualizando…' : 'Actualizar' }}
         </button>
       </div>
+      <div class="card-body border-bottom">
+        <div class="row g-2 align-items-end">
+          <div class="col-md" *ngIf="administrativeHistory">
+            <label class="form-label" for="historyAuthor">Creado por</label>
+            <select id="historyAuthor" class="form-select" [(ngModel)]="historyFilters.authorId">
+              <option value="">Todos los autores</option>
+              <option *ngFor="let author of historyAuthors" [value]="author.id">{{ author.name }} ({{ author.id }})</option>
+            </select>
+          </div>
+          <div class="col-md">
+            <label class="form-label" for="historyStatus">Estado</label>
+            <select id="historyStatus" class="form-select" [(ngModel)]="historyFilters.status">
+              <option value="">Todos</option>
+              <option value="PUBLISHED">Publicado</option>
+              <option value="SCHEDULED">Programado</option>
+              <option value="CANCELLED">Cancelado</option>
+            </select>
+          </div>
+          <div class="col-md">
+            <label class="form-label" for="historyFrom">Creado desde</label>
+            <input id="historyFrom" type="date" class="form-control" [(ngModel)]="historyFilters.from">
+          </div>
+          <div class="col-md">
+            <label class="form-label" for="historyTo">Creado hasta</label>
+            <input id="historyTo" type="date" class="form-control" [(ngModel)]="historyFilters.to">
+          </div>
+          <div class="col-md-auto">
+            <button type="button" class="btn btn-outline-secondary" (click)="clearHistoryFilters()">Limpiar</button>
+          </div>
+        </div>
+        <div class="small text-body-secondary mt-2">Filtros aplicados a los últimos 100 comunicados disponibles.</div>
+      </div>
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead>
             <tr>
               <th>Comunicado</th>
+              <th *ngIf="administrativeHistory">Creado por</th>
               <th>Destinatarios</th>
               <th>Estado</th>
               <th>Entrega</th>
@@ -443,7 +476,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of history">
+            <tr *ngFor="let item of filteredHistory">
               <td>
                 <div class="fw-semibold">{{ item.title }}</div>
                 <div class="small text-body-secondary">
@@ -451,6 +484,7 @@
                 </div>
                 <div class="small text-body-secondary">{{ item.audienceSummary }}</div>
               </td>
+              <td *ngIf="administrativeHistory">{{ item.createdByName }}</td>
               <td>
                 <div>{{ item.recipientCount }} tutores</div>
                 <div class="small text-body-secondary">{{ item.studentCount }} alumnos</div>
@@ -502,9 +536,9 @@
                 </button>
               </td>
             </tr>
-            <tr *ngIf="history.length === 0">
-              <td colspan="7" class="text-center text-body-secondary py-5">
-                Aún no hay comunicaciones registradas.
+            <tr *ngIf="filteredHistory.length === 0">
+              <td [attr.colspan]="administrativeHistory ? 8 : 7" class="text-center text-body-secondary py-5">
+                {{ history.length ? 'No hay comunicaciones que coincidan con los filtros.' : 'Aún no hay comunicaciones registradas.' }}
               </td>
             </tr>
           </tbody>
@@ -517,6 +551,7 @@
         <div>
           <strong>{{ detail.title }}</strong>
           <div class="small text-body-secondary">{{ detail.audienceSummary }}</div>
+          <div class="small text-body-secondary" *ngIf="administrativeHistory">Creado por: {{ detail.createdByName }}</div>
         </div>
         <button type="button" class="btn-close" aria-label="Cerrar" (click)="closeDetail()"></button>
       </div>
