@@ -1,3 +1,5 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
+import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,11 +20,17 @@ import {
 @Component({
   selector: 'app-guardian-registration',
   standalone: true,
-  imports: [],
+  imports: [PasswordEyeComponent],
   templateUrl: './guardian-registration.component.html',
   styleUrl: './guardian-registration.component.scss'
 })
 export class GuardianRegistrationComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+  private reportError(message:string | null):void {
+    this.errorMessage.set(message);
+    if(message) this.feedback.notify('error',message);
+  }
+
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -59,7 +67,7 @@ export class GuardianRegistrationComponent implements OnInit {
             this.context.set(context);
             this.schoolCode.set(context.schoolCode);
           },
-          error: error => this.errorMessage.set(
+          error: error => this.reportError(
             this.resolveErrorMessage(error)
           )
         });
@@ -75,7 +83,7 @@ export class GuardianRegistrationComponent implements OnInit {
             this.schoolCode.set(schools[0].code);
           }
         },
-        error: error => this.errorMessage.set(
+        error: error => this.reportError(
           this.resolveErrorMessage(error)
         )
       });
@@ -143,21 +151,21 @@ export class GuardianRegistrationComponent implements OnInit {
 
     if (!schoolCode || !fullName || !email || !this.relationship()
         || enrollments.length === 0 || !password) {
-      this.errorMessage.set(
+      this.reportError(
         'Completa la escuela, tus datos, tu correo electrónico y al menos una matrícula de alumno.'
       );
       return;
     }
     if (!this.isValidEmail(email)) {
-      this.errorMessage.set('Captura un correo electrónico válido.');
+      this.reportError('Captura un correo electrónico válido.');
       return;
     }
     if (password.length < 8) {
-      this.errorMessage.set('La contraseña debe tener al menos 8 caracteres.');
+      this.reportError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
     if (password !== this.passwordConfirmation()) {
-      this.errorMessage.set('Las contraseñas no coinciden.');
+      this.reportError('Las contraseñas no coinciden.');
       return;
     }
     if (this.submitting()) {
@@ -165,7 +173,7 @@ export class GuardianRegistrationComponent implements OnInit {
     }
 
     this.submitting.set(true);
-    this.errorMessage.set(null);
+    this.reportError(null);
     try {
       const response = await firstValueFrom(this.registrationService.register({
         registrationToken: this.token() || undefined,
@@ -178,8 +186,9 @@ export class GuardianRegistrationComponent implements OnInit {
         password
       }));
       this.result.set(response);
+      this.feedback.notify('success','Tu registro se completó correctamente.');
     } catch (error: unknown) {
-      this.errorMessage.set(this.resolveErrorMessage(error));
+      this.reportError(this.resolveErrorMessage(error));
     } finally {
       this.submitting.set(false);
     }
@@ -191,7 +200,7 @@ export class GuardianRegistrationComponent implements OnInit {
       return;
     }
     this.entering.set(true);
-    this.errorMessage.set(null);
+    this.reportError(null);
     try {
       await firstValueFrom(this.enrollmentService.loginGuardian({
         schoolCode: result.schoolCode,
@@ -202,7 +211,7 @@ export class GuardianRegistrationComponent implements OnInit {
       }));
       await this.router.navigateByUrl('/guardian', { replaceUrl: true });
     } catch (error: unknown) {
-      this.errorMessage.set(
+      this.reportError(
         'Tu registro quedó creado, pero no pudimos abrir el portal. ' +
         'Inicia sesión con la matrícula de tutor mostrada en esta pantalla.'
       );
