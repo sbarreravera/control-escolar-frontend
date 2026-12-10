@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
@@ -9,7 +10,7 @@ import { GuardianRegistrationService } from './guardian-registration.service';
 @Component({
   selector: 'app-guardian-registration-settings',
   standalone: true,
-  imports: [],
+  imports: [FeedbackDirective],
   templateUrl: './guardian-registration-settings.component.html'
 })
 export class GuardianRegistrationSettingsComponent implements OnInit {
