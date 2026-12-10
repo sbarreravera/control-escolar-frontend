@@ -18,8 +18,8 @@
     </span>
   </div>
 
-  <div class="card-body">
-    <form class="monitor-filters mb-3" [formGroup]="filterForm" (submit)="$event.preventDefault()">
+  <div class="card-body monitor-body">
+    <form class="monitor-filters mb-4" [formGroup]="filterForm" (submit)="$event.preventDefault()">
       <div class="filter-field date-field">
         <label for="accessMonitorDate" class="form-label">Fecha</label>
         <div class="input-group">
@@ -66,7 +66,7 @@
           [attr.disabled]="selectedCycleId() === 0 || loadingFilters() ? '' : null"
           (change)="onFilterChange()">
           <option [ngValue]="0">
-            {{ selectedCycleId() === 0 ? 'Selecciona primero un ciclo' : 'Todos los grupos' }}
+            {{ selectedCycleId() === 0 ? 'Elige un ciclo' : 'Todos los grupos' }}
           </option>
           @for (group of availableGroups(); track group.id) {
             <option [ngValue]="group.id">
@@ -87,14 +87,6 @@
         </select>
       </div>
 
-      <div class="filter-field filter-actions">
-        <label class="form-label" for="clearAccessFilters">Filtros</label>
-        <button id="clearAccessFilters" class="btn btn-outline-secondary"
-          type="button" [disabled]="!hasFilters()"
-          (click)="clearFilters()">
-          Limpiar filtros
-        </button>
-      </div>
     </form>
 
     @if (filterErrorMessage()) {
@@ -104,23 +96,40 @@
       </div>
     }
 
-    <div class="monitor-toolbar mb-3">
-      <p class="text-body-secondary small mb-0">
+    <div class="monitor-toolbar mb-4">
+      <div class="monitor-actions" role="group" aria-label="Acciones del monitor">
+        <button id="clearAccessFilters" class="btn btn-outline-secondary"
+          type="button" [disabled]="!hasFilters()" (click)="clearFilters()">
+          Limpiar filtros
+        </button>
+        <button type="button" class="btn btn-outline-secondary"
+          (click)="chooseToday()">Hoy</button>
+        <button type="button" class="btn btn-primary"
+          [disabled]="loading()" (click)="loadPage(0)">
+          {{ loading() ? 'Actualizando...' : 'Actualizar registros' }}
+        </button>
+        <button type="button" class="btn btn-success export-excel"
+          [disabled]="exporting() || loading() || !filterForm.controls.date.value"
+          [attr.title]="exporting() ? 'Exportando a Excel...' : 'Exportar a Excel (.xlsx)'"
+          [attr.aria-label]="exporting() ? 'Exportando a Excel' : 'Exportar a Excel'"
+          [attr.aria-busy]="exporting()" (click)="exportExcel()">
+          @if (exporting()) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          } @else {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+              <path d="M13 2v7h7M8 11l4 6m0-6-4 6M15 13h2m-2 3h2"/>
+            </svg>
+          }
+        </button>
+      </div>
+      <p class="text-body-secondary small mb-0 monitor-note">
         Los horarios corresponden a la zona de Ciudad de México.
         El ciclo, grado y grupo muestran la asignación actual del alumno.
         Esta consulta no genera notificaciones.
       </p>
-      <div class="d-flex gap-2 flex-wrap">
-        <button type="button" class="btn btn-success btn-sm" [disabled]="exporting() || loading() || !filterForm.controls.date.value" (click)="exportExcel()">
-          {{ exporting() ? 'Exportando...' : 'Exportar a Excel' }}
-        </button>
-        <button type="button" class="btn btn-outline-secondary btn-sm"
-          (click)="chooseToday()">Hoy</button>
-        <button type="button" class="btn btn-primary btn-sm"
-          [disabled]="loading()" (click)="loadPage(0)">
-          {{ loading() ? 'Actualizando...' : 'Actualizar registros' }}
-        </button>
-      </div>
     </div>
 
     @if (exportError()) {
