@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import {
   provideHttpClient
 } from '@angular/common/http';
@@ -138,7 +139,7 @@ describe('GuardiansComponent', () => {
       .toBe('7737361800');
   });
 
-  it('warns about linked students before permanently deleting a guardian', () => {
+  it('warns about linked students before permanently deleting a guardian', async () => {
     const guardian = {
       id: 20,
       schoolId: 1,
@@ -151,8 +152,7 @@ describe('GuardiansComponent', () => {
       createdAt: '2026-09-11T10:00:00-06:00',
       updatedAt: '2026-09-11T10:00:00-06:00'
     };
-    const confirmSpy = vi.spyOn(window, 'confirm')
-      .mockReturnValue(true);
+    const confirmSpy = vi.spyOn(FeedbackService.prototype, 'confirm').mockResolvedValue(true);
 
     component.guardians.set([guardian]);
     component.requestGuardianDeletion(guardian);
@@ -176,6 +176,7 @@ describe('GuardiansComponent', () => {
       notificationLogCount: 2,
       communicationRecipientCount: 1
     });
+    await Promise.resolve();
 
     expect(confirmSpy).toHaveBeenCalledWith(
       expect.stringContaining('Alumno Ejemplo')
