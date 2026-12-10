@@ -116,6 +116,7 @@
                 <div class="form-text">
                   @if (editing()) { Déjala vacía para conservar la contraseña actual. }
                   Mínimo 8 caracteres, máximo 72 bytes y no solo espacios.
+    La sugerencia usa dos bloques fáciles de leer y un guion.
                 </div>
                 @if (userForm.controls.password.value) {
                   @let rules = passwordRules(userForm.controls.password.value);
@@ -605,6 +606,7 @@
             <div class="form-text">
               Asigna una contraseña nueva.
               Mínimo 8 caracteres, máximo 72 bytes y no solo espacios.
+    La sugerencia usa dos bloques fáciles de leer y un guion.
             </div>
             @if (restoreForm.controls.password.value) {
               @let rules = passwordRules(restoreForm.controls.password.value);
