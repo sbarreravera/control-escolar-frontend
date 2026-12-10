@@ -18,13 +18,13 @@
 </div>
 
 @if (errorMessage()) {
-  <div class="alert alert-danger" role="alert">
+  <div class="alert alert-danger" role="alert" appFeedback="error">
     {{ errorMessage() }}
   </div>
 }
 
 @if (successMessage()) {
-  <div class="alert alert-success" role="alert">
+  <div class="alert alert-success" role="alert" appFeedback="success">
     {{ successMessage() }}
   </div>
 }
@@ -164,7 +164,7 @@
         </button>
         <app-excel-export-button [disabled]="loading() || filterForm.controls.search.value.trim() !== appliedSearch()" [exporting]="exporting()" (download)="exportExcel()" />
       </div>
-    @if (exportError()) { <div class="alert alert-danger" role="alert">{{ exportError() }}</div> }
+    @if (exportError()) { <div class="alert alert-danger" role="alert" appFeedback="error">{{ exportError() }}</div> }
 
     @if (loading()) {
       <div class="list-state" role="status">
@@ -325,9 +325,7 @@
                     size="sm"
                     type="button"
                     (click)="startEditing(student)"
-                  >
-                    Editar
-                  </button>
+                   class="table-action-icon" aria-label="Editar" title="Editar"><app-action-icon name="edit"/></button>
                 </td>
               </tr>
             }
@@ -437,7 +435,7 @@
 
   <c-modal-body>
     @if (modalErrorMessage()) {
-      <div class="alert alert-danger" role="alert">
+      <div class="alert alert-danger" role="alert" appFeedback="error">
         {{ modalErrorMessage() }}
       </div>
     }
