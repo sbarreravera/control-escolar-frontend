@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../../core/ui/feedback.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -45,6 +46,12 @@ import { AuthService } from '../../../core/auth/auth.service';
   ]
 })
 export class LoginComponent {
+  private readonly feedback=inject(FeedbackService);
+  private reportError(message:string | null):void {
+    this.errorMessage.set(message);
+    if(message) this.feedback.notify('error',message);
+  }
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -72,11 +79,12 @@ export class LoginComponent {
   submit(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
+      this.reportError('Ingresa un correo válido y tu contraseña.');
       return;
     }
 
     this.submitting.set(true);
-    this.errorMessage.set(null);
+    this.reportError(null);
 
     const { email, password } =
       this.loginForm.getRawValue();
@@ -100,20 +108,20 @@ export class LoginComponent {
         },
         error: (error: HttpErrorResponse) => {
           if (error.status === 401) {
-            this.errorMessage.set(
+            this.reportError(
               'El correo o la contraseña son incorrectos.'
             );
             return;
           }
 
           if (error.status === 0) {
-            this.errorMessage.set(
+            this.reportError(
               'No fue posible conectarse con el servidor.'
             );
             return;
           }
 
-          this.errorMessage.set(
+          this.reportError(
             'No fue posible iniciar sesión. Inténtalo nuevamente.'
           );
         }
