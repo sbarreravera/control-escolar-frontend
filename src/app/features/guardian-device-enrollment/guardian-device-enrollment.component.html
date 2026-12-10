@@ -163,7 +163,7 @@
                 <label class="form-label" for="guardianNewPassword">
                   Nueva contraseña
                 </label>
-                <input
+                <div class="password-field"><input #passwordField1
                   id="guardianNewPassword"
                   class="form-control form-control-lg"
                   type="password"
@@ -172,7 +172,7 @@
                   maxlength="72"
                   [value]="password()"
                   (input)="updatePassword($event)"
-                />
+                /><app-password-eye [field]="passwordField1"/></div>
                 <div class="form-text">Usa entre 8 y 72 caracteres.</div>
               </div>
 
@@ -180,7 +180,7 @@
                 <label class="form-label" for="guardianPasswordConfirmation">
                   Confirmar contraseña
                 </label>
-                <input
+                <div class="password-field"><input #passwordField2
                   id="guardianPasswordConfirmation"
                   class="form-control form-control-lg"
                   type="password"
@@ -189,7 +189,7 @@
                   maxlength="72"
                   [value]="passwordConfirmation()"
                   (input)="updatePasswordConfirmation($event)"
-                />
+                /><app-password-eye [field]="passwordField2"/></div>
               </div>
             } @else {
               <div class="alert alert-info">
@@ -224,7 +224,7 @@
             }
 
             @if (notificationWarning(); as message) {
-              <div class="alert alert-warning" role="status">{{ message }}</div>
+              <div  class="alert alert-warning" role="status" appFeedback="warning">{{ message }}</div>
             }
             @if (errorMessage(); as message) {
               <div class="alert alert-danger" role="alert">{{ message }}</div>
