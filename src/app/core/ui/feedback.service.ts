@@ -16,7 +16,7 @@ export class FeedbackService {
     this.pending=this.pending.catch(()=>undefined).then(()=>{
       if(options.toast) { void this.open(options).catch(()=>undefined); return; }
       return this.open(options);
-    });
+    }).catch(()=>undefined);
   }
 
   async confirm(message:string):Promise<boolean> {
