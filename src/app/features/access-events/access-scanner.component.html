@@ -303,8 +303,8 @@
 
         <p class="text-body-secondary mb-4">
           Durante el registro se ocultarán el menú y las
-          opciones del sistema. Para salir será necesario
-          confirmar nuevamente la contraseña.
+          opciones del sistema. Puedes finalizar el registro
+          sin volver a introducir tu contraseña.
         </p>
 
         <button
@@ -503,7 +503,7 @@
               class="d-flex flex-wrap align-items-center gap-2 mb-1"
             >
               <span class="badge text-bg-success">
-                Modo seguro activo
+                Modo de registro activo
               </span>
 
               <span
@@ -539,116 +539,13 @@
           <button
             class="btn btn-outline-secondary"
             type="button"
-            [disabled]="unlocking()"
-            (click)="requestUnlock()"
+            [disabled]="processing()"
+            (click)="finishCapture()"
           >
-            Desbloquear pantalla
+            Finalizar registro
           </button>
         </header>
 
-        @if (unlockRequested()) {
-          <section
-            class="card shadow-lg mx-auto"
-            style="max-width: 520px"
-          >
-            <div class="card-body p-4 p-md-5">
-              <div class="text-center mb-4">
-                <div
-                  class="fs-1 mb-2"
-                  aria-hidden="true"
-                >
-                  🔒
-                </div>
-
-                <h2 class="h4">
-                  Desbloquear modo de registro
-                </h2>
-
-                <p class="text-body-secondary mb-0">
-                  Confirma la contraseña del usuario que
-                  inició la sesión.
-                </p>
-              </div>
-
-              @if (
-                unlockErrorMessage();
-                as message
-              ) {
-                <div
-                  class="alert alert-danger"
-                  role="alert"
-                >
-                  {{ message }}
-                </div>
-              }
-
-              <form
-                [formGroup]="unlockForm"
-                autocomplete="off"
-                (ngSubmit)="unlockSecureMode()"
-              >
-                <label
-                  class="form-label fw-semibold"
-                  for="unlockPassword"
-                >
-                  Contraseña
-                </label>
-
-                <input
-                  #unlockPasswordInput
-                  id="unlockPassword"
-                  name="secureModeCode"
-                  class="form-control form-control-lg"
-                  type="password"
-                  autocomplete="one-time-code"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
-                  data-bwignore="true"
-                  formControlName="password"
-                  [readonly]="unlocking()"
-                />
-
-                @if (
-                  unlockForm.controls.password.touched &&
-                  unlockForm.controls.password.invalid
-                ) {
-                  <div class="text-danger small mt-2">
-                    Escribe tu contraseña.
-                  </div>
-                }
-
-                <div
-                  class="d-grid d-sm-flex gap-2 mt-4"
-                >
-                  <button
-                    class="btn btn-outline-secondary btn-lg flex-fill"
-                    type="button"
-                    [disabled]="unlocking()"
-                    (click)="cancelUnlock()"
-                  >
-                    Volver al lector
-                  </button>
-
-                  <button
-                    class="btn btn-primary btn-lg flex-fill"
-                    type="submit"
-                    [disabled]="unlocking()"
-                  >
-                    @if (unlocking()) {
-                      <span
-                        class="spinner-border spinner-border-sm me-2"
-                        aria-hidden="true"
-                      ></span>
-                      Validando...
-                    } @else {
-                      Desbloquear
-                    }
-                  </button>
-                </div>
-              </form>
-            </div>
-          </section>
-        } @else {
           @if (successMessage(); as message) {
             <div
               class="alert alert-success border-success shadow-sm text-center py-3"
@@ -999,7 +896,6 @@
               Esperando la primera lectura de esta sesión.
             </div>
           }
-        }
       </div>
     </div>
   </div>
