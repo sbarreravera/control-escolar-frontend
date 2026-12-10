@@ -9,19 +9,15 @@
 </div>
 
 @if (errorMessage()) {
-  <div
-    class="alert alert-danger"
-    role="alert"
-  >
+  <div class="alert alert-danger"
+    role="alert" appFeedback="error">
     {{ errorMessage() }}
   </div>
 }
 
 @if (successMessage()) {
-  <div
-    class="alert alert-success"
-    role="alert"
-  >
+  <div class="alert alert-success"
+    role="alert" appFeedback="success">
     {{ successMessage() }}
   </div>
 }
@@ -162,13 +158,13 @@
               Contraseña temporal
             </label>
 
-            <input
+            <div class="password-field"><input #passwordField1
               id="adminPassword"
               type="password"
               cFormControl
               formControlName="adminPassword"
               autocomplete="new-password"
-            />
+            /><app-password-eye [field]="passwordField1"/></div>
 
             <div class="form-text">
               Debe contener entre 8 y 72 caracteres.
