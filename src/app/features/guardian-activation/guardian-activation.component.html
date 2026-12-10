@@ -383,24 +383,18 @@
                   <div class="d-flex flex-column align-items-start gap-1">
                     @if (status.accountActivated) {
                       <button
-                        class="btn btn-sm btn-link px-0"
+                        class="table-action-icon btn btn-sm btn-link px-0"
                         type="button"
                         [disabled]="resettingGuardianId() !== null"
                         (click)="createPasswordReset(status)"
-                      >
-                        {{ resettingGuardianId() === status.guardianId
-                          ? 'Generando...'
-                          : 'Restablecer contraseña' }}
-                      </button>
+                       aria-label="Restablecer contraseña" title="Restablecer contraseña"><app-action-icon name="key"/></button>
                     }
                     @if (status.activeSessions > 0) {
                       <button
-                        class="btn btn-sm btn-link px-0 text-decoration-none"
+                        class="table-action-icon btn btn-sm btn-link px-0 text-decoration-none"
                         type="button"
                         (click)="manageSessions(status)"
-                      >
-                        Administrar sesiones
-                      </button>
+                       aria-label="Administrar sesiones" title="Administrar sesiones"><app-action-icon name="view"/></button>
                     }
                   </div>
                 </td>
@@ -528,15 +522,11 @@
                   <td>{{ formatDate(session.expiresAt) }}</td>
                   <td class="text-end">
                     <button
-                      class="btn btn-sm btn-outline-danger"
+                      class="table-action-icon btn btn-sm btn-outline-danger"
                       type="button"
                       [disabled]="revokingSessionId() !== null"
                       (click)="revokeIndividualSession(session)"
-                    >
-                      {{ revokingSessionId() === session.sessionId
-                        ? 'Cerrando...'
-                        : 'Cerrar sesión' }}
-                    </button>
+                     aria-label="Cerrar sesión" title="Cerrar sesión"><app-action-icon name="close"/></button>
                   </td>
                 </tr>
               }
@@ -623,16 +613,10 @@
                 </td>
                 <td>
                   <button
-                    class="btn btn-sm btn-outline-primary"
+                    class="table-action-icon btn btn-sm btn-outline-primary"
                     type="button"
                     (click)="copyInvitation(invitation)"
-                  >
-                    @if (copiedGuardianId() === invitation.guardianId) {
-                      Copiado
-                    } @else {
-                      Copiar enlace
-                    }
-                  </button>
+                   aria-label="Copiar enlace" title="Copiar enlace"><app-action-icon name="copy"/></button>
                 </td>
               </tr>
             }
