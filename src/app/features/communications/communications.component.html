@@ -28,10 +28,10 @@
     </div>
   </div>
 
-  <div *ngIf="successMessage" class="alert alert-success" role="alert">
+  <div *ngIf="successMessage" class="alert alert-success" role="alert" appFeedback="success">
     {{ successMessage }}
   </div>
-  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert" appFeedback="error">
     {{ errorMessage }}
   </div>
 
@@ -516,15 +516,13 @@
                 {{ formatDate(item.status === 'SCHEDULED' ? item.scheduledAt : item.publishedAt) }}
               </td>
               <td class="text-end text-nowrap">
-                <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="openDetail(item)">
-                  Ver
-                </button>
+                <button type="button" class="table-action-icon btn btn-sm btn-outline-primary me-1" (click)="openDetail(item)" aria-label="Ver" title="Ver"><app-action-icon name="view"/></button>
                 <button
                   *ngIf="item.status === 'SCHEDULED'"
                   type="button"
-                  class="btn btn-sm btn-outline-secondary me-1"
+                  class="table-action-icon btn btn-sm btn-outline-secondary me-1"
                   (click)="editScheduled(item)"
-                >Editar</button>
+                 aria-label="Editar" title="Editar"><app-action-icon name="edit"/></button>
                 <button
                   *ngIf="item.status === 'SCHEDULED'"
                   type="button"
