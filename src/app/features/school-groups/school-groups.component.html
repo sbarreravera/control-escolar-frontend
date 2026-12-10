@@ -9,19 +9,15 @@
 </div>
 
 @if (errorMessage()) {
-  <div
-    class="alert alert-danger"
-    role="alert"
-  >
+  <div class="alert alert-danger"
+    role="alert" appFeedback="error">
     {{ errorMessage() }}
   </div>
 }
 
 @if (successMessage()) {
-  <div
-    class="alert alert-success"
-    role="alert"
-  >
+  <div class="alert alert-success"
+    role="alert" appFeedback="success">
     {{ successMessage() }}
   </div>
 }
@@ -284,12 +280,10 @@
                           variant="outline"
                           size="sm"
                           type="button"
-                          class="me-2"
+                          class="table-action-icon me-2"
                           [disabled]="submitting() || deletingGroupId() !== null"
                           (click)="startEditing(schoolGroup)"
-                        >
-                          Editar
-                        </button>
+                         aria-label="Editar" title="Editar"><app-action-icon name="edit"/></button>
 
                         <button
                           cButton
