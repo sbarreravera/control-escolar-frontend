@@ -1,12 +1,8 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
-const groups = [
-  'ABCDEFGHJKLMNPQRSTUVWXYZ',
-  'abcdefghijkmnopqrstuvwxyz',
-  '23456789',
-  '!@#$%&*+-=?'
-];
-const alphabet = groups.join('');
+const uppercase = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const lowercase = 'abcdefghjkmnpqrstuvwxyz';
+const digits = '23456789';
 
 export function passwordRules(password: string) {
   return {
@@ -51,11 +47,8 @@ function randomIndex(size: number): number {
 }
 
 export function generatePassword(): string {
-  const result = groups.map(group => group[randomIndex(group.length)]);
-  while (result.length < 16) result.push(alphabet[randomIndex(alphabet.length)]);
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = randomIndex(i + 1);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result.join('');
+  const pick = (alphabet: string) => alphabet[randomIndex(alphabet.length)];
+  const block = () => pick(uppercase) + pick(lowercase) + pick(lowercase)
+    + pick(lowercase) + pick(digits) + pick(digits);
+  return block() + '-' + block();
 }
