@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -75,6 +76,8 @@ import { downloadDirectory } from '../directory/directory-download';
   ]
 })
 export class GuardiansComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -447,8 +450,8 @@ export class GuardiansComponent implements OnInit {
         finalize(() => this.checkingDeletionGuardianId.set(null))
       )
       .subscribe({
-        next: impact => {
-          const confirmed = window.confirm(
+        next: async impact => {
+          const confirmed = await this.feedback.confirm(
             this.buildGuardianDeletionConfirmation(impact)
           );
 
@@ -649,10 +652,10 @@ export class GuardiansComponent implements OnInit {
       });
   }
 
-  removeRelationship(
+  async removeRelationship(
     relationship: StudentGuardian
-  ): void {
-    const confirmed = window.confirm(
+  ): Promise<void> {
+    const confirmed = await this.feedback.confirm(
       `¿Deseas desvincular a ${relationship.guardianName} de ${relationship.studentName}?`
     );
 
