@@ -486,66 +486,6 @@
   </div>
 }
 
-@if (archiveCandidate(); as user) {
-  <div
-    class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-    style="z-index: 2100; background: rgba(0, 0, 0, 0.45)"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="archiveUserTitle"
-  >
-    <div
-      class="card shadow-lg w-100"
-      style="max-width: 560px"
-    >
-      <div class="card-header">
-        <strong id="archiveUserTitle">
-          Eliminar usuario
-        </strong>
-      </div>
-
-      <div class="card-body">
-        <p>
-          ¿Deseas eliminar a
-          <strong>{{ user.fullName }}</strong>?
-        </p>
-
-        <div class="alert alert-warning mb-0">
-          Por motivos de auditoría, este usuario no será
-          eliminado de la base de datos. Perderá el acceso al
-          sistema y dejará de aparecer entre los usuarios activos,
-          pero sus datos y los registros históricos de entradas y
-          salidas se conservarán.
-        </div>
-      </div>
-
-      <div class="card-footer d-flex justify-content-end gap-2">
-        <button
-          class="btn btn-outline-secondary"
-          type="button"
-          [disabled]="busyUserId() === user.id"
-          (click)="cancelArchive()"
-        >
-          Cancelar
-        </button>
-
-        <button
-          class="btn btn-danger"
-          type="button"
-          [disabled]="busyUserId() === user.id"
-          (click)="confirmArchive()"
-        >
-          @if (busyUserId() === user.id) {
-            Eliminando...
-          } @else {
-            Eliminar usuario
-          }
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
 @if (restoreCandidate(); as user) {
   <div
     class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
