@@ -90,7 +90,7 @@
     </form>
 
     @if (filterErrorMessage()) {
-      <div class="alert alert-warning" role="alert">
+      <div class="alert alert-warning" role="alert" appFeedback="warning">
         No se cargaron las opciones de ciclo y grupo.
         {{ filterErrorMessage() }}
       </div>
@@ -133,10 +133,10 @@
     </div>
 
     @if (exportError()) {
-      <div class="alert alert-danger" role="alert">{{ exportError() }}</div>
+      <div class="alert alert-danger" role="alert" appFeedback="error">{{ exportError() }}</div>
     }
     @if (errorMessage()) {
-      <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+      <div class="alert alert-danger" role="alert" appFeedback="error">{{ errorMessage() }}</div>
     }
 
     @if (loading()) {
