@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { CommonModule } from '@angular/common';
@@ -50,6 +51,8 @@ interface CommunicationTemplate {
   styleUrl: './communications.component.scss'
 })
 export class CommunicationsComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly authService = inject(AuthService);
   private readonly communicationService = inject(CommunicationService);
@@ -334,7 +337,7 @@ export class CommunicationsComponent implements OnInit {
       });
   }
 
-  save(): void {
+  async save(): Promise<void> {
     this.successMessage = null;
     this.errorMessage = null;
 
@@ -369,7 +372,7 @@ export class CommunicationsComponent implements OnInit {
     const action = this.deliveryMode === 'NOW'
       ? 'enviar ahora'
       : 'programar';
-    if (!window.confirm(
+    if (!await this.feedback.confirm(
       `Se va a ${action} este aviso para ${this.preview.guardians} tutor(es). ¿Deseas continuar?`
     )) {
       return;
@@ -452,11 +455,11 @@ export class CommunicationsComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  cancelScheduled(item: Communication): void {
+  async cancelScheduled(item: Communication): Promise<void> {
     if (item.status !== 'SCHEDULED') {
       return;
     }
-    if (!window.confirm(
+    if (!await this.feedback.confirm(
       `¿Cancelar el aviso programado “${item.title}”?`
     )) {
       return;
