@@ -265,13 +265,7 @@
                           ? 'No se puede eliminar porque tiene grados o grupos asociados.'
                           : 'Eliminar ciclo escolar'"
                         (click)="deleteAcademicCycle(academicCycle)"
-                      >
-                        @if (deletingCycleId() === academicCycle.id) {
-                          Eliminando...
-                        } @else {
-                          Eliminar
-                        }
-                      </button>
+                       class="table-action-icon" aria-label="Eliminar ciclo escolar"><app-action-icon name="delete"/></button>
                     </td>
                   </tr>
                 }
