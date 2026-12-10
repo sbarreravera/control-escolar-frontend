@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
+  DestroyRef,
   computed,
   inject,
   OnInit,
@@ -23,7 +24,9 @@ import {
 } from '@coreui/angular';
 import {
   finalize,
-  forkJoin
+  forkJoin,
+  Subject,
+  debounceTime
 } from 'rxjs';
 import {
   AuthService
@@ -49,11 +52,19 @@ import {
   GuardianNotificationInvitationComponent
 } from './guardian-notification-invitation.component';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GuardianDirectoryService, GuardianDirectoryRow, GuardianDirectoryQuery } from './guardian-directory.service';
+import { AccessMonitorFilterOptions } from '../access-events/access-monitor.models';
+import { ExcelExportButtonComponent } from '../directory/excel-export-button.component';
+import { downloadDirectory } from '../directory/directory-download';
+
 @Component({
   selector: 'app-guardians',
   templateUrl: './guardians.component.html',
+  styleUrl: './guardians.component.scss',
   imports: [
     ReactiveFormsModule,
+    ExcelExportButtonComponent,
     GuardianNotificationInvitationComponent,
     RowComponent,
     ColComponent,
@@ -72,6 +83,26 @@ export class GuardiansComponent implements OnInit {
   private readonly guardianService = inject(GuardianService);
   private readonly studentService = inject(StudentService);
 
+  private readonly directoryService = inject(GuardianDirectoryService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly directorySearch = new Subject<void>();
+  private directoryRequestId=0;
+  readonly directoryRows=signal<GuardianDirectoryRow[]>([]);
+  readonly directoryOptions=signal<AccessMonitorFilterOptions>({cycles:[],groups:[]});
+  readonly directoryLoading=signal(true);
+  readonly directoryError=signal<string | null>(null);
+  readonly exporting=signal(false);
+  readonly directoryPage=signal(0);
+  readonly directorySize=signal(25);
+  readonly directoryTotal=signal(0);
+  readonly directoryPages=signal(0);
+  readonly showGuardianForm=signal(false);
+  readonly showManagement=signal(false);
+  readonly directoryForm=this.formBuilder.nonNullable.group({
+    search:[''],academicCycleId:[0],schoolGroupId:[0],active:['all']
+  });
+  readonly directoryGroups=signal<AccessMonitorFilterOptions['groups']>([]);
+  private appliedDirectoryQuery:GuardianDirectoryQuery|null=null;
   readonly guardians = signal<Guardian[]>([]);
   readonly students = signal<Student[]>([]);
   readonly studentGuardians =
@@ -163,6 +194,78 @@ export class GuardiansComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadData();
+    this.directorySearch.pipe(debounceTime(350),takeUntilDestroyed(this.destroyRef))
+      .subscribe(()=>this.loadDirectory(0));
+    const schoolId=this.authService.currentUser()?.schoolId;
+    if(schoolId) {
+      this.directoryService.filters(schoolId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next:options=>this.directoryOptions.set(options),
+        error:()=>this.directoryError.set('No se pudieron cargar los ciclos y grupos.')
+      });
+      this.loadDirectory(0);
+    } else { this.directoryLoading.set(false); }
+  }
+
+  private directoryQuery():GuardianDirectoryQuery|null {
+    const schoolId=this.authService.currentUser()?.schoolId;
+    if(!schoolId) return null;
+    const f=this.directoryForm.getRawValue();
+    return {schoolId,search:f.search.trim() || undefined,academicCycleId:f.academicCycleId || undefined,
+      schoolGroupId:f.schoolGroupId || undefined,active:f.active==='all'?undefined:f.active==='active'};
+  }
+
+  loadDirectory(page=0):void {
+    const query=this.directoryQuery();
+    if(!query) return;
+    const requestId=++this.directoryRequestId;
+    this.directoryLoading.set(true); this.directoryError.set(null);
+    this.directoryService.page(query,page,this.directorySize()).pipe(takeUntilDestroyed(this.destroyRef),
+      finalize(()=>{if(requestId===this.directoryRequestId) this.directoryLoading.set(false);}))
+      .subscribe({
+        next:result=>{
+          if(requestId!==this.directoryRequestId) return;
+          if(result.totalPages>0 && page>=result.totalPages) { this.loadDirectory(result.totalPages-1); return; }
+          this.appliedDirectoryQuery=query;
+          this.directoryRows.set(result.content); this.directoryPage.set(result.page);
+          this.directoryTotal.set(result.totalElements); this.directoryPages.set(result.totalPages);
+        },
+        error:()=>{if(requestId===this.directoryRequestId) {
+          this.appliedDirectoryQuery=null; this.directoryRows.set([]); this.directoryTotal.set(0); this.directoryPages.set(0);
+          this.directoryError.set('No se pudo consultar el directorio de tutores.');
+        }}
+      });
+  }
+
+  onDirectorySearch():void { this.directorySearch.next(); }
+  onDirectoryCycle():void {
+    this.directoryForm.controls.schoolGroupId.setValue(0);
+    this.directoryGroups.set(this.directoryOptions().groups.filter(g=>g.academicCycleId===this.directoryForm.controls.academicCycleId.value));
+    this.loadDirectory(0);
+  }
+  clearDirectory():void {
+    this.directoryForm.reset({search:'',academicCycleId:0,schoolGroupId:0,active:'all'});
+    this.directoryGroups.set([]); this.loadDirectory(0);
+  }
+  changeDirectorySize(event:Event):void {
+    this.directorySize.set(Number((event.target as HTMLSelectElement).value)); this.loadDirectory(0);
+  }
+  canExportDirectory():boolean {
+    return !this.directoryLoading() && this.appliedDirectoryQuery!==null &&
+      JSON.stringify(this.appliedDirectoryQuery)===JSON.stringify(this.directoryQuery());
+  }
+  exportDirectory():void {
+    const query=this.appliedDirectoryQuery;
+    if(!query || !this.canExportDirectory() || this.exporting()) return;
+    this.exporting.set(true); this.directoryError.set(null);
+    this.directoryService.exportExcel(query).pipe(takeUntilDestroyed(this.destroyRef),
+      finalize(()=>this.exporting.set(false))).subscribe({
+        next:blob=>downloadDirectory(blob,'tutores.xlsx'),
+        error:()=>this.directoryError.set('No se pudo exportar. Intenta nuevamente o aplica más filtros.')
+      });
+  }
+  openCreateGuardian():void {
+    this.resetGuardianForm(); this.showGuardianForm.set(true);
+    this.errorMessage.set(null); this.successMessage.set(null);
   }
 
   loadData(): void {
@@ -279,6 +382,7 @@ export class GuardiansComponent implements OnInit {
           );
 
           this.resetGuardianForm();
+          this.loadDirectory(0);
 
           this.successMessage.set(
             editingGuardianId === null
@@ -305,6 +409,7 @@ export class GuardiansComponent implements OnInit {
   }
 
   startEditing(guardian: Guardian): void {
+    this.showGuardianForm.set(true);
     this.editingGuardianId.set(guardian.id);
     this.errorMessage.set(null);
     this.successMessage.set(null);
@@ -386,6 +491,7 @@ export class GuardiansComponent implements OnInit {
             this.relationshipForm.controls.guardianId.setValue(null);
           }
 
+          this.loadDirectory(this.directoryPage());
           this.successMessage.set(
             `El tutor ${guardian.fullName} fue eliminado definitivamente.`
           );
@@ -429,6 +535,7 @@ export class GuardiansComponent implements OnInit {
   }
 
   private resetGuardianForm(): void {
+    this.showGuardianForm.set(false);
     this.editingGuardianId.set(null);
     this.guardianForm.reset({
       externalReference: '',
@@ -527,6 +634,7 @@ export class GuardiansComponent implements OnInit {
             receivesNotifications: true
           });
 
+          this.loadDirectory(this.directoryPage());
           this.successMessage.set(
             `${relationship.guardianName} fue vinculado con ${relationship.studentName}.`
           );
@@ -577,6 +685,7 @@ export class GuardiansComponent implements OnInit {
               )
           );
 
+          this.loadDirectory(this.directoryPage());
           this.successMessage.set(
             'El tutor fue desvinculado correctamente.'
           );
