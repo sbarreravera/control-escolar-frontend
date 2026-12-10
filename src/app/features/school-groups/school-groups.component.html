@@ -296,13 +296,7 @@
                             ? 'No se puede eliminar porque tiene alumnos asignados.'
                             : 'Eliminar grado y grupo'"
                           (click)="deleteSchoolGroup(schoolGroup)"
-                        >
-                          @if (deletingGroupId() === schoolGroup.id) {
-                            Eliminando...
-                          } @else {
-                            Eliminar
-                          }
-                        </button>
+                         class="table-action-icon" aria-label="Eliminar grado y grupo"><app-action-icon name="delete"/></button>
                       </td>
                     </tr>
                   }
