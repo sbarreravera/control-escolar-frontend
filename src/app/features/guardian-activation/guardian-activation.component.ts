@@ -1,3 +1,4 @@
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { DOCUMENT } from '@angular/common';
@@ -48,7 +49,7 @@ type ContactFilter = 'ALL' | 'AVAILABLE' | 'MISSING';
 @Component({
   selector: 'app-guardian-activation',
   standalone: true,
-  imports: [FeedbackDirective],
+  imports: [ActionIconComponent, FeedbackDirective],
   templateUrl: './guardian-activation.component.html'
 })
 export class GuardianActivationComponent implements OnInit {
