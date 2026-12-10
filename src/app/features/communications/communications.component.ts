@@ -30,6 +30,7 @@ import {
   UpdateScheduledCommunicationRequest
 } from './communication.models';
 import { CommunicationService } from './communication.service';
+import { filterCommunicationHistory, HistoryFilters } from './communication-history';
 
 interface CommunicationTemplate {
   label: string;
@@ -99,6 +100,29 @@ export class CommunicationsComponent implements OnInit {
   groups: SchoolGroup[] = [];
   students: Student[] = [];
   history: Communication[] = [];
+  historyFilters: HistoryFilters = { authorId: '', status: '', from: '', to: '' };
+
+  get administrativeHistory(): boolean {
+    const role = this.authService.currentUser()?.role;
+    return role === 'ADMIN' || role === 'SUPER_ADMIN';
+  }
+
+  get historyAuthors(): { id: number; name: string }[] {
+    return Array.from(new Map(this.history.map(item =>
+      [item.createdById, { id: item.createdById, name: item.createdByName }]
+    )).values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }
+
+  get filteredHistory(): Communication[] {
+    return filterCommunicationHistory(this.history, {
+      ...this.historyFilters,
+      authorId: this.administrativeHistory ? this.historyFilters.authorId : ''
+    });
+  }
+
+  clearHistoryFilters(): void {
+    this.historyFilters = { authorId: '', status: '', from: '', to: '' };
+  }
   detailRecipients: CommunicationRecipient[] = [];
   selectedDetail: Communication | null = null;
 
