@@ -31,7 +31,7 @@
     </section>
 
     @if (errorMessage()) {
-      <div class="alert alert-warning" role="alert">{{ errorMessage() }}</div>
+      <div class="alert alert-warning" role="alert" appFeedback="warning">{{ errorMessage() }}</div>
     }
 
     @if (selected(); as communication) {
