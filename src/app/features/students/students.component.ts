@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -84,6 +85,8 @@ type ActiveFilter = 'all' | 'active' | 'inactive';
   ]
 })
 export class StudentsComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
@@ -544,6 +547,7 @@ export class StudentsComponent implements OnInit {
   saveStudent(): void {
     if (this.studentForm.invalid) {
       this.studentForm.markAllAsTouched();
+      this.feedback.notify('warning','Revisa los campos obligatorios o inválidos antes de guardar.');
       return;
     }
 
