@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { ActionIconComponent } from './action-icon.component';
 
 @Component({
@@ -18,11 +18,17 @@ import { ActionIconComponent } from './action-icon.component';
 })
 export class PasswordEyeComponent {
   readonly field=input.required<HTMLInputElement>();
-  readonly visible=signal(false);
+  readonly shown=input<boolean | undefined>(undefined);
+  readonly toggled=output<boolean>();
+  private readonly localVisible=signal(false);
+  readonly visible=computed(()=>this.shown() ?? this.localVisible());
   toggle():void {
     const field=this.field();
-    const next=field.type==='password';
-    field.type=next?'text':'password';
-    this.visible.set(next);
+    const next=!this.visible();
+    if(this.shown()===undefined) {
+      field.type=next?'text':'password';
+      this.localVisible.set(next);
+    }
+    this.toggled.emit(next);
   }
 }
