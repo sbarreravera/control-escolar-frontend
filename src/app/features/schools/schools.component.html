@@ -273,15 +273,7 @@
                         type="button"
                         [disabled]="!school.active"
                         (click)="manageSchool(school)"
-                      >
-                        @if (
-                          currentUser()?.schoolId === school.id
-                        ) {
-                          Administrando
-                        } @else {
-                          Administrar escuela
-                        }
-                      </button>
+                       class="table-action-icon" aria-label="Administrar escuela" title="Administrar escuela">@if (currentUser()?.schoolId === school.id) { <app-action-icon name="check"/> } @else { <app-action-icon name="view"/> }</button>
                     </td>
                   </tr>
                 }
