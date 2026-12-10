@@ -1,3 +1,5 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -64,7 +66,7 @@ type ActiveFilter = 'all' | 'active' | 'inactive';
   selector: 'app-students',
   templateUrl: './students.component.html',
   styleUrl: './students.component.scss',
-  imports: [
+  imports: [FeedbackDirective, ActionIconComponent, 
     ReactiveFormsModule,
     ExcelExportButtonComponent,
     CardComponent,
