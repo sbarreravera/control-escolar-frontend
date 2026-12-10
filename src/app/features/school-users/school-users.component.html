@@ -102,37 +102,59 @@
                 }
               </div>
 
-              <div class="mb-4">
-                <label
-                  class="form-label"
-                  for="schoolUserPassword"
-                >
-                  {{ editing() ? 'Nueva contraseña' : 'Contraseña temporal' }}
-                </label>
-
-                <input
-                  id="schoolUserPassword"
-                  class="form-control"
-                  type="password"
-                  formControlName="password"
-                  autocomplete="new-password"
-                />
-
-                <div class="form-text">
-                  @if (editing()) {
-                    Déjala vacía para conservar la contraseña actual.
-                  } @else {
-                    Debe contener entre 8 y 72 caracteres.
-                  }
+              <div class="mb-3">
+                <label class="form-label" for="schoolUserPassword">{{ editing() ? 'Nueva contraseña' : 'Contraseña temporal' }}</label>
+                <div class="input-group">
+                  <input id="schoolUserPassword" class="form-control" [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password" autocomplete="new-password" />
+                  <button class="btn btn-outline-secondary" type="button" (click)="showPassword.set(!showPassword())"
+                    [attr.aria-pressed]="showPassword()">{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button>
                 </div>
-
-                @if (
-                  userForm.controls.password.touched &&
-                  userForm.controls.password.invalid
-                ) {
-                  <div class="text-danger small mt-1">
-                    La contraseña debe contener al menos 8 caracteres.
+                <button class="btn btn-outline-primary btn-sm mt-2" type="button" (click)="generateSuggestedPassword(false)">
+                  Generar contraseña segura
+                </button>
+                <div class="form-text">
+                  @if (editing()) { Déjala vacía para conservar la contraseña actual. }
+                  Mínimo 8 caracteres, máximo 72 bytes y no solo espacios.
+                </div>
+                @if (userForm.controls.password.value) {
+                  @let rules = passwordRules(userForm.controls.password.value);
+                  @let strength = passwordStrength(userForm.controls.password.value);
+                  <div class="mt-2 small" role="status">
+                    <strong>Seguridad estimada:</strong>
+                    <span [class.text-danger]="strength === 'weak'" [class.text-warning]="strength === 'medium'" [class.text-success]="strength === 'strong'">
+                      {{ strength === 'strong' ? 'Segura' : strength === 'medium' ? 'No tan segura' : 'Débil' }}
+                    </span>
+                    <div class="progress mt-1" role="progressbar" aria-label="Seguridad estimada" aria-valuemin="0" aria-valuemax="3"
+                      [attr.aria-valuenow]="strength === 'strong' ? 3 : strength === 'medium' ? 2 : 1">
+                      <div class="progress-bar" [class.bg-danger]="strength === 'weak'" [class.bg-warning]="strength === 'medium'"
+                        [class.bg-success]="strength === 'strong'" [style.width.%]="strength === 'strong' ? 100 : strength === 'medium' ? 66 : 33"></div>
+                    </div>
+                    <div class="text-body-secondary mt-2">Recomendaciones para una contraseña segura:</div>
+                    <ul class="list-unstyled mb-1">
+                      <li [class.text-success]="rules.recommendedLength">{{ rules.recommendedLength ? '✓' : '○' }} Al menos 12 caracteres</li>
+                      <li [class.text-success]="rules.upper">{{ rules.upper ? '✓' : '○' }} Una mayúscula</li>
+                      <li [class.text-success]="rules.lower">{{ rules.lower ? '✓' : '○' }} Una minúscula</li>
+                      <li [class.text-success]="rules.number">{{ rules.number ? '✓' : '○' }} Un número</li>
+                      <li [class.text-success]="rules.symbol">{{ rules.symbol ? '✓' : '○' }} Un símbolo especial</li>
+                    </ul>
+                    @if (strength !== 'strong') {
+                      <div class="text-body-secondary">Evita nombres, fechas y contraseñas reutilizadas. Puedes generar una sugerencia.</div>
+                    }
                   </div>
+                }
+                @if (userForm.controls.password.touched && userForm.controls.password.invalid) {
+                  <div class="text-danger small mt-1">Ingresa una contraseña válida de al menos 8 caracteres y máximo 72 bytes.</div>
+                }
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="schoolUserPasswordConfirm">Confirmar contraseña</label>
+                <input id="schoolUserPasswordConfirm" class="form-control" [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="confirmPassword" autocomplete="new-password" />
+                @if (userForm.hasError('passwordMismatch') && (userForm.controls.confirmPassword.dirty || userForm.controls.confirmPassword.touched)) {
+                  <div class="text-danger small mt-1">Las contraseñas no coinciden.</div>
+                } @else if (userForm.controls.password.value && userForm.controls.confirmPassword.value === userForm.controls.password.value) {
+                  <div class="text-success small mt-1">Las contraseñas coinciden.</div>
                 }
               </div>
 
@@ -570,61 +592,58 @@
           </div>
 
           <div class="mb-3">
-            <label
-              class="form-label"
-              for="restorePassword"
-            >
-              Nueva contraseña temporal
-            </label>
-
-            <input
-              id="restorePassword"
-              class="form-control"
-              type="password"
-              formControlName="password"
-              autocomplete="new-password"
-            />
-
-            @if (
-              restoreForm.controls.password.touched &&
-              restoreForm.controls.password.invalid
-            ) {
-              <div class="text-danger small mt-1">
-                La contraseña debe contener entre 8 y 72 caracteres.
+            <label class="form-label" for="restorePassword">Nueva contraseña temporal</label>
+            <div class="input-group">
+              <input id="restorePassword" class="form-control" [type]="showRestorePassword() ? 'text' : 'password'"
+                formControlName="password" autocomplete="new-password" />
+              <button class="btn btn-outline-secondary" type="button" (click)="showRestorePassword.set(!showRestorePassword())"
+                [attr.aria-pressed]="showRestorePassword()">{{ showRestorePassword() ? 'Ocultar' : 'Mostrar' }}</button>
+            </div>
+            <button class="btn btn-outline-primary btn-sm mt-2" type="button" (click)="generateSuggestedPassword(true)">
+              Generar contraseña segura
+            </button>
+            <div class="form-text">
+              Asigna una contraseña nueva.
+              Mínimo 8 caracteres, máximo 72 bytes y no solo espacios.
+            </div>
+            @if (restoreForm.controls.password.value) {
+              @let rules = passwordRules(restoreForm.controls.password.value);
+              @let strength = passwordStrength(restoreForm.controls.password.value);
+              <div class="mt-2 small" role="status">
+                <strong>Seguridad estimada:</strong>
+                <span [class.text-danger]="strength === 'weak'" [class.text-warning]="strength === 'medium'" [class.text-success]="strength === 'strong'">
+                  {{ strength === 'strong' ? 'Segura' : strength === 'medium' ? 'No tan segura' : 'Débil' }}
+                </span>
+                <div class="progress mt-1" role="progressbar" aria-label="Seguridad estimada" aria-valuemin="0" aria-valuemax="3"
+                  [attr.aria-valuenow]="strength === 'strong' ? 3 : strength === 'medium' ? 2 : 1">
+                  <div class="progress-bar" [class.bg-danger]="strength === 'weak'" [class.bg-warning]="strength === 'medium'"
+                    [class.bg-success]="strength === 'strong'" [style.width.%]="strength === 'strong' ? 100 : strength === 'medium' ? 66 : 33"></div>
+                </div>
+                <div class="text-body-secondary mt-2">Recomendaciones para una contraseña segura:</div>
+                <ul class="list-unstyled mb-1">
+                  <li [class.text-success]="rules.recommendedLength">{{ rules.recommendedLength ? '✓' : '○' }} Al menos 12 caracteres</li>
+                  <li [class.text-success]="rules.upper">{{ rules.upper ? '✓' : '○' }} Una mayúscula</li>
+                  <li [class.text-success]="rules.lower">{{ rules.lower ? '✓' : '○' }} Una minúscula</li>
+                  <li [class.text-success]="rules.number">{{ rules.number ? '✓' : '○' }} Un número</li>
+                  <li [class.text-success]="rules.symbol">{{ rules.symbol ? '✓' : '○' }} Un símbolo especial</li>
+                </ul>
+                @if (strength !== 'strong') {
+                  <div class="text-body-secondary">Evita nombres, fechas y contraseñas reutilizadas. Puedes generar una sugerencia.</div>
+                }
               </div>
             }
+            @if (restoreForm.controls.password.touched && restoreForm.controls.password.invalid) {
+              <div class="text-danger small mt-1">Ingresa una contraseña válida de al menos 8 caracteres y máximo 72 bytes.</div>
+            }
           </div>
-
-          <div>
-            <label
-              class="form-label"
-              for="restorePasswordConfirm"
-            >
-              Confirmar contraseña
-            </label>
-
-            <input
-              id="restorePasswordConfirm"
-              class="form-control"
-              type="password"
-              formControlName="confirmPassword"
-              autocomplete="new-password"
-            />
-
-            @if (
-              restoreForm.controls.confirmPassword.touched &&
-              restoreForm.controls.confirmPassword.hasError('mismatch')
-            ) {
-              <div class="text-danger small mt-1">
-                Las contraseñas no coinciden.
-              </div>
-            } @else if (
-              restoreForm.controls.confirmPassword.touched &&
-              restoreForm.controls.confirmPassword.invalid
-            ) {
-              <div class="text-danger small mt-1">
-                Confirma la nueva contraseña temporal.
-              </div>
+          <div class="mb-4">
+            <label class="form-label" for="restorePasswordConfirm">Confirmar contraseña</label>
+            <input id="restorePasswordConfirm" class="form-control" [type]="showRestorePassword() ? 'text' : 'password'"
+              formControlName="confirmPassword" autocomplete="new-password" />
+            @if (restoreForm.hasError('passwordMismatch') && (restoreForm.controls.confirmPassword.dirty || restoreForm.controls.confirmPassword.touched)) {
+              <div class="text-danger small mt-1">Las contraseñas no coinciden.</div>
+            } @else if (restoreForm.controls.password.value && restoreForm.controls.confirmPassword.value === restoreForm.controls.password.value) {
+              <div class="text-success small mt-1">Las contraseñas coinciden.</div>
             }
           </div>
         </div>
