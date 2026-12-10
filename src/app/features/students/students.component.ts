@@ -55,6 +55,9 @@ import {
 } from './student.models';
 import { StudentService } from './student.service';
 
+import { ExcelExportButtonComponent } from '../directory/excel-export-button.component';
+import { downloadDirectory } from '../directory/directory-download';
+
 type ActiveFilter = 'all' | 'active' | 'inactive';
 
 @Component({
@@ -63,6 +66,7 @@ type ActiveFilter = 'all' | 'active' | 'inactive';
   styleUrl: './students.component.scss',
   imports: [
     ReactiveFormsModule,
+    ExcelExportButtonComponent,
     CardComponent,
     CardHeaderComponent,
     CardBodyComponent,
@@ -98,6 +102,8 @@ export class StudentsComponent implements OnInit {
   readonly modalSchoolGroups = signal<SchoolGroup[]>([]);
 
   readonly loading = signal(true);
+  readonly exporting = signal(false);
+  readonly exportError = signal<string | null>(null);
   readonly loadingCycles = signal(true);
   readonly loadingFilterGroups = signal(false);
   readonly loadingModalGroups = signal(false);
@@ -282,6 +288,22 @@ export class StudentsComponent implements OnInit {
           );
         }
       });
+  }
+
+  exportExcel(): void {
+    const schoolId=this.currentSchoolId();
+    if(schoolId===null || this.exporting() || this.loading()) return;
+    const filters=this.filterForm.getRawValue();
+    this.exporting.set(true); this.exportError.set(null);
+    this.studentService.exportExcel({
+      schoolId, search:this.appliedSearch() || undefined,
+      academicCycleId:filters.academicCycleId || undefined,
+      schoolGroupId:filters.schoolGroupId || undefined,
+      active:this.toActiveValue(filters.active),sort:this.sort(),direction:this.direction()
+    }).pipe(takeUntilDestroyed(this.destroyRef),finalize(()=>this.exporting.set(false))).subscribe({
+      next:blob=>downloadDirectory(blob,'alumnos.xlsx'),
+      error:()=>this.exportError.set('No se pudo exportar. Intenta nuevamente o aplica más filtros.')
+    });
   }
 
   loadAcademicCycles(): void {
