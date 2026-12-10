@@ -69,30 +69,6 @@ describe('GuardiansComponent', () => {
 
     fixture.detectChanges();
 
-    const guardiansRequest =
-      httpTestingController.expectOne(
-        request =>
-          request.url === '/api/v1/guardians' &&
-          request.params.get('schoolId') === '1'
-      );
-
-    const studentsRequest =
-      httpTestingController.expectOne(
-        request =>
-          request.url === '/api/v1/students' &&
-          request.params.get('schoolId') === '1'
-      );
-
-    expect(
-      guardiansRequest.request.method
-    ).toBe('GET');
-
-    expect(
-      studentsRequest.request.method
-    ).toBe('GET');
-
-    guardiansRequest.flush([]);
-    studentsRequest.flush([]);
     httpTestingController.expectOne(req=>req.url==='/api/v1/guardians/directory/filters').flush({cycles:[],groups:[]});
     flushDirectory();
 
@@ -242,5 +218,13 @@ describe('GuardiansComponent', () => {
     expect(exportReq.request.params.has('page')).toBe(false);
     expect(exportReq.request.responseType).toBe('blob');
     exportReq.flush(new Blob());
+  });
+
+  it('only loads full catalogs when opening relationship management', () => {
+    httpTestingController.expectNone(req=>req.url==='/api/v1/guardians' || req.url==='/api/v1/students');
+    component.toggleManagement();
+    httpTestingController.expectOne(req=>req.url==='/api/v1/guardians').flush([]);
+    httpTestingController.expectOne(req=>req.url==='/api/v1/students').flush([]);
+    expect(component.showManagement()).toBe(true);
   });
 });
