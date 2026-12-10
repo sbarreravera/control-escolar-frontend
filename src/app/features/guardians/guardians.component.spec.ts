@@ -20,6 +20,8 @@ import {
   GuardiansComponent
 } from './guardians.component';
 
+import { GuardianDirectoryService } from './guardian-directory.service';
+
 describe('GuardiansComponent', () => {
   let component: GuardiansComponent;
   let fixture: ComponentFixture<GuardiansComponent>;
@@ -91,9 +93,16 @@ describe('GuardiansComponent', () => {
 
     guardiansRequest.flush([]);
     studentsRequest.flush([]);
+    httpTestingController.expectOne(req=>req.url==='/api/v1/guardians/directory/filters').flush({cycles:[],groups:[]});
+    flushDirectory();
 
     fixture.detectChanges();
   });
+
+  function flushDirectory() {
+    httpTestingController.expectOne(req=>req.url==='/api/v1/guardians/directory')
+      .flush({content:[],page:0,size:25,totalElements:0,totalPages:0});
+  }
 
   afterEach(() => {
     httpTestingController.verify();
@@ -145,6 +154,7 @@ describe('GuardiansComponent', () => {
       updatedAt: '2026-09-09T11:00:00-06:00'
     });
 
+    flushDirectory();
     expect(component.editingGuardianId()).toBeNull();
     expect(component.guardians()[0].externalReference)
       .toBe('TUT-PRUEBA-001');
@@ -207,10 +217,30 @@ describe('GuardiansComponent', () => {
       statusText: 'No Content'
     });
 
+    flushDirectory();
     expect(component.guardians()).toEqual([]);
     expect(component.successMessage())
       .toContain('fue eliminado definitivamente');
 
     confirmSpy.mockRestore();
+  });
+
+  it('searches tutor or student in the selected academic group and exports without page limits', () => {
+    component.directoryForm.patchValue({search:'MAT-001',academicCycleId:20,schoolGroupId:31,active:'active'});
+    component.loadDirectory(0);
+    const req=httpTestingController.expectOne(r=>r.url==='/api/v1/guardians/directory');
+    expect(req.request.params.get('search')).toBe('MAT-001');
+    expect(req.request.params.get('academicCycleId')).toBe('20');
+    expect(req.request.params.get('schoolGroupId')).toBe('31');
+    expect(req.request.params.get('active')).toBe('true');
+    req.flush({content:[],page:0,size:25,totalElements:0,totalPages:0});
+    expect(component.canExportDirectory()).toBe(true);
+    const service=TestBed.inject(GuardianDirectoryService);
+    service.exportExcel({schoolId:1,search:'MAT-001',academicCycleId:20,schoolGroupId:31,active:true}).subscribe();
+    const exportReq=httpTestingController.expectOne(r=>r.url==='/api/v1/guardians/directory/export');
+    expect(exportReq.request.params.get('search')).toBe('MAT-001');
+    expect(exportReq.request.params.has('page')).toBe(false);
+    expect(exportReq.request.responseType).toBe('blob');
+    exportReq.flush(new Blob());
   });
 });
