@@ -44,4 +44,20 @@ describe('LoginComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('toggles password visibility without changing its value or submitting', () => {
+    component.loginForm.controls.password.setValue('test-password');
+    fixture.detectChanges();
+    const input=fixture.nativeElement.querySelector('#password') as HTMLInputElement;
+    const button=fixture.nativeElement.querySelector('.password-eye') as HTMLButtonElement;
+    expect(input.type).toBe('password');
+    expect(button.type).toBe('button');
+    button.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('text');
+    expect(input.value).toBe('test-password');
+    button.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('password');
+  });
 });
