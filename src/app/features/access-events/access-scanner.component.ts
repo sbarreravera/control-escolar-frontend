@@ -22,9 +22,6 @@ import { finalize } from 'rxjs';
 import { RouterLink } from '@angular/router';
 
 import {
-  AuthService
-} from '../../core/auth/auth.service';
-import {
   ScanModeCaptureMethod,
   ScanModeService
 } from '../../core/scan-mode/scan-mode.service';
@@ -55,11 +52,7 @@ implements AfterViewInit, OnDestroy {
   @ViewChild('usbTokenInput')
   private usbTokenInput?: ElementRef<HTMLInputElement>;
 
-  @ViewChild('unlockPasswordInput')
-  private unlockPasswordInput?: ElementRef<HTMLInputElement>;
-
   private readonly formBuilder = inject(FormBuilder);
-  private readonly authService = inject(AuthService);
   private readonly scanModeService =
     inject(ScanModeService);
   private readonly accessEventService =
@@ -72,6 +65,7 @@ implements AfterViewInit, OnDestroy {
   private scannerControls?: IScannerControls;
   private cameraRestartTimer?: ReturnType<typeof setTimeout>;
   private cameraCaptureLocked = false;
+  private cameraGeneration = 0;
 
   private lastSuccessfulToken: string | null = null;
   private lastSuccessfulEventType:
@@ -90,11 +84,6 @@ implements AfterViewInit, OnDestroy {
   readonly cameraActive = signal(false);
   readonly startingCamera = signal(false);
   readonly processing = signal(false);
-
-  readonly unlockRequested = signal(false);
-  readonly unlocking = signal(false);
-  readonly unlockErrorMessage =
-    signal<string | null>(null);
 
   readonly successMessage = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
@@ -142,16 +131,6 @@ implements AfterViewInit, OnDestroy {
       ]
     });
 
-  readonly unlockForm =
-    this.formBuilder.nonNullable.group({
-      password: [
-        '',
-        [
-          Validators.required
-        ]
-      ]
-    });
-
   constructor() {
     const configuration =
       this.scanModeService.configuration();
@@ -177,6 +156,7 @@ implements AfterViewInit, OnDestroy {
     }
 
     setTimeout(() => {
+      if (!this.secureModeActive()) return;
       if (
         this.activeCaptureMethod() === 'QR_CAMERA'
       ) {
@@ -250,13 +230,6 @@ implements AfterViewInit, OnDestroy {
       )
     );
 
-    this.unlockRequested.set(false);
-    this.unlockErrorMessage.set(null);
-
-    this.unlockForm.reset({
-      password: ''
-    });
-
     this.usbForm.reset({
       qrToken: ''
     });
@@ -266,6 +239,7 @@ implements AfterViewInit, OnDestroy {
     void this.enterFullscreen();
 
     setTimeout(() => {
+      if (!this.secureModeActive()) return;
       if (
         this.activeCaptureMethod() === 'QR_CAMERA'
       ) {
@@ -277,129 +251,24 @@ implements AfterViewInit, OnDestroy {
     });
   }
 
-  requestUnlock(): void {
-    if (!this.secureModeActive()) {
+  finishCapture(): void {
+    if (!this.secureModeActive() || this.processing()) {
       return;
     }
 
-    this.stopCamera();
-
-    this.unlockRequested.set(true);
-    this.unlockErrorMessage.set(null);
-
-    this.unlockForm.reset({
-      password: ''
-    });
-
-    this.focusUnlockPassword();
-  }
-
-  cancelUnlock(): void {
-    this.unlockRequested.set(false);
-    this.unlockErrorMessage.set(null);
-
-    this.unlockForm.reset({
-      password: ''
-    });
-
-    setTimeout(() => {
-      if (
-        this.activeCaptureMethod() === 'QR_CAMERA'
-      ) {
-        void this.startCamera(true);
-        return;
-      }
-
-      this.focusUsbInput();
-    });
-  }
-
-  unlockSecureMode(): void {
-    if (
-      this.unlocking() ||
-      !this.secureModeActive()
-    ) {
-      return;
+    try {
+      this.stopCamera();
+    } finally {
+      this.scanModeService.deactivate();
+      this.usbForm.reset({ qrToken: '' });
+      this.clearMessages();
+      void this.exitFullscreen();
     }
-
-    if (this.unlockForm.invalid) {
-      this.unlockForm.markAllAsTouched();
-
-      this.unlockErrorMessage.set(
-        'Escribe tu contraseña para desbloquear.'
-      );
-
-      this.focusUnlockPassword();
-      return;
-    }
-
-    const currentUser =
-      this.authService.currentUser();
-
-    if (!currentUser) {
-      this.unlockErrorMessage.set(
-        'No fue posible identificar al usuario actual.'
-      );
-      return;
-    }
-
-    const password =
-      this.unlockForm.controls.password.value;
-
-    this.unlocking.set(true);
-    this.unlockErrorMessage.set(null);
-
-    this.authService
-      .login(
-        currentUser.email,
-        password
-      )
-      .pipe(
-        finalize(() => {
-          this.unlocking.set(false);
-        })
-      )
-      .subscribe({
-        next: () => {
-          this.stopCamera();
-          this.scanModeService.deactivate();
-
-          this.unlockRequested.set(false);
-          this.unlockErrorMessage.set(null);
-
-          this.unlockForm.reset({
-            password: ''
-          });
-
-          this.usbForm.reset({
-            qrToken: ''
-          });
-
-          this.clearMessages();
-
-          void this.exitFullscreen();
-        },
-        error: (error: HttpErrorResponse) => {
-          this.unlockErrorMessage.set(
-            this.resolveUnlockError(error)
-          );
-
-          this.unlockForm.controls.password.setValue(
-            ''
-          );
-
-          this.focusUnlockPassword();
-        }
-      });
   }
 
   async startCamera(
     preserveMessages = false
   ): Promise<void> {
-    if (this.unlockRequested()) {
-      return;
-    }
-
     this.activeCaptureMethod.set('QR_CAMERA');
 
     if (!preserveMessages) {
@@ -432,6 +301,7 @@ implements AfterViewInit, OnDestroy {
 
     this.stopCamera();
 
+    const generation = this.cameraGeneration;
     this.cameraCaptureLocked = false;
     this.startingCamera.set(true);
 
@@ -454,9 +324,9 @@ implements AfterViewInit, OnDestroy {
           ) => {
             if (
               !result ||
+              generation !== this.cameraGeneration ||
               this.cameraCaptureLocked ||
-              this.processing() ||
-              this.unlockRequested()
+              this.processing()
             ) {
               return;
             }
@@ -476,7 +346,7 @@ implements AfterViewInit, OnDestroy {
           }
         );
 
-      if (this.cameraCaptureLocked) {
+      if (generation !== this.cameraGeneration || this.cameraCaptureLocked) {
         controls.stop();
         return;
       }
@@ -484,22 +354,26 @@ implements AfterViewInit, OnDestroy {
       this.scannerControls = controls;
       this.cameraActive.set(true);
     } catch (error: unknown) {
-      this.stopCamera();
-
-      this.errorMessage.set(
-        this.resolveCameraError(error)
-      );
+      if (generation === this.cameraGeneration) {
+        this.stopCamera();
+        this.errorMessage.set(this.resolveCameraError(error));
+      }
     } finally {
-      this.startingCamera.set(false);
+      if (generation === this.cameraGeneration) {
+        this.startingCamera.set(false);
+      }
     }
   }
 
   stopCamera(): void {
     this.clearCameraRestartTimer();
+    this.cameraGeneration++;
     this.cameraCaptureLocked = true;
 
     try {
       this.scannerControls?.stop();
+    } catch {
+      // A disconnected camera must not prevent leaving capture mode.
     } finally {
       this.scannerControls = undefined;
       this.releaseVideoStream();
@@ -587,8 +461,7 @@ implements AfterViewInit, OnDestroy {
     captureMethod: CaptureMethod
   ): void {
     if (
-      this.processing() ||
-      this.unlockRequested()
+      this.processing()
     ) {
       return;
     }
@@ -834,8 +707,7 @@ implements AfterViewInit, OnDestroy {
 
     if (
       !this.secureModeActive() ||
-      this.activeCaptureMethod() !== 'QR_CAMERA' ||
-      this.unlockRequested()
+      this.activeCaptureMethod() !== 'QR_CAMERA'
     ) {
       return;
     }
@@ -845,8 +717,7 @@ implements AfterViewInit, OnDestroy {
 
       if (
         !this.secureModeActive() ||
-        this.activeCaptureMethod() !== 'QR_CAMERA' ||
-        this.unlockRequested()
+        this.activeCaptureMethod() !== 'QR_CAMERA'
       ) {
         return;
       }
@@ -881,7 +752,6 @@ implements AfterViewInit, OnDestroy {
 
   private focusUsbInput(): void {
     if (
-      this.unlockRequested() ||
       this.activeCaptureMethod() !== 'QR_USB'
     ) {
       return;
@@ -889,12 +759,6 @@ implements AfterViewInit, OnDestroy {
 
     setTimeout(() => {
       this.usbTokenInput?.nativeElement.focus();
-    });
-  }
-
-  private focusUnlockPassword(): void {
-    setTimeout(() => {
-      this.unlockPasswordInput?.nativeElement.focus();
     });
   }
 
@@ -965,20 +829,6 @@ implements AfterViewInit, OnDestroy {
     } catch {
       // La pantalla ya se encuentra desbloqueada.
     }
-  }
-
-  private resolveUnlockError(
-    error: HttpErrorResponse
-  ): string {
-    if (error.status === 401) {
-      return 'La contraseña es incorrecta.';
-    }
-
-    if (error.status === 0) {
-      return 'No fue posible comunicarse con el servidor.';
-    }
-
-    return 'No fue posible validar la contraseña. Intenta nuevamente.';
   }
 
   private resolveCameraError(
