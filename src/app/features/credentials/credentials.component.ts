@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -62,6 +63,8 @@ import {
   ]
 })
 export class CredentialsComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private credentialRequestId = 0;
 
@@ -483,7 +486,7 @@ export class CredentialsComponent implements OnInit {
     }
   }
 
-  regenerateCredential(): void {
+  async regenerateCredential(): Promise<void> {
     const studentId =
       this.credentialForm.controls.studentId.value;
 
@@ -491,7 +494,7 @@ export class CredentialsComponent implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       'La credencial actual dejará de funcionar. ¿Deseas generar una nueva?'
     );
 
@@ -523,14 +526,14 @@ export class CredentialsComponent implements OnInit {
       });
   }
 
-  deactivateCredential(): void {
+  async deactivateCredential(): Promise<void> {
     const currentCredential = this.credential();
 
     if (!currentCredential) {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       'El código QR dejará de funcionar. ¿Deseas desactivar esta credencial?'
     );
 
