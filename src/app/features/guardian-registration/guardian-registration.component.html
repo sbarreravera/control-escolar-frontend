@@ -22,7 +22,7 @@
       </div>
 
       <button class="btn btn-light hero-login" type="button" (click)="goToLogin()">
-        Ya tengo cuenta
+        Ya tengo cuenta · Iniciar sesión
       </button>
     </section>
 
@@ -85,6 +85,14 @@
             <p class="registration-eyebrow">Nuevo tutor</p>
             <h2>Crea tu cuenta</h2>
             <p>Los datos se utilizarán para identificarte y darte acceso a los alumnos a tu cargo.</p>
+          </div>
+
+          <div class="existing-account existing-account-top">
+            <p>¿Ya te registraste como tutor?</p>
+            <button type="button" class="btn btn-outline-primary existing-account-login"
+              [disabled]="submitting()" (click)="goToLogin()">
+              Iniciar sesión
+            </button>
           </div>
 
           @if (errorMessage(); as message) {
@@ -286,6 +294,13 @@
               }
             </button>
           </form>
+          <div class="existing-account existing-account-bottom">
+            <p>¿Ya tienes una cuenta? No necesitas registrarte nuevamente.</p>
+            <button type="button" class="btn btn-outline-primary existing-account-login"
+              [disabled]="submitting()" (click)="goToLogin()">
+              Iniciar sesión
+            </button>
+          </div>
         }
       </div>
 
