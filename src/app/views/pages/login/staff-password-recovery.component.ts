@@ -1,3 +1,5 @@
+import { FeedbackService } from '../../../core/ui/feedback.service';
+import { PasswordEyeComponent } from '../../../core/ui/password-eye.component';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -7,7 +9,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 @Component({
   selector: 'app-staff-password-recovery',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PasswordEyeComponent],
   template: `
     <main class="min-vh-100 d-flex align-items-center justify-content-center p-3 bg-body-tertiary">
       <section class="card shadow-sm w-100" style="max-width: 480px; border-radius: 20px">
@@ -21,14 +23,13 @@ import { AuthService } from '../../../core/auth/auth.service';
               <p class="text-body-secondary">Introduce y confirma tu nueva contraseña.</p>
               <label class="form-label" for="newPassword">Nueva contraseña</label>
               <div class="input-group mb-3">
-                <input id="newPassword" class="form-control" [type]="show() ? 'text' : 'password'"
-                  formControlName="password" autocomplete="new-password"/>
-                <button type="button" class="btn btn-outline-secondary" (click)="show.set(!show())"
-                  [attr.aria-pressed]="show()">{{ show() ? 'Ocultar' : 'Mostrar' }}</button>
+                <div class="password-field"><input #pwd1 id="newPassword" class="form-control" [type]="show() ? 'text' : 'password'"
+                  formControlName="password" autocomplete="new-password"/><app-password-eye [field]="pwd1" [shown]="show()" (toggled)="show.set($event)"/></div>
+                
               </div>
               <label class="form-label" for="confirmPassword">Confirmar contraseña</label>
-              <input id="confirmPassword" class="form-control mb-2" [type]="show() ? 'text' : 'password'"
-                formControlName="confirmation" autocomplete="new-password"/>
+              <div class="password-field"><input #pwd2 id="confirmPassword" class="form-control mb-2" [type]="show() ? 'text' : 'password'"
+                formControlName="confirmation" autocomplete="new-password"/><app-password-eye [field]="pwd2" [shown]="show()" (toggled)="show.set($event)"/></div>
               <p class="small text-body-secondary">Mínimo 8 caracteres; máximo 72 bytes.</p>
               <button class="btn btn-primary w-100" type="submit" [disabled]="busy()">
                 {{ busy() ? 'Guardando...' : 'Guardar contraseña' }}
@@ -53,6 +54,16 @@ import { AuthService } from '../../../core/auth/auth.service';
   `
 })
 export class StaffPasswordRecoveryComponent {
+  private readonly feedback=inject(FeedbackService);
+  private reportError(message:string):void {
+    this.error.set(message);
+    if(message) this.feedback.notify('error',message);
+  }
+  private reportSuccess(message:string):void {
+    this.success.set(message);
+    if(message) this.feedback.notify('success',message);
+  }
+
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
@@ -72,33 +83,33 @@ export class StaffPasswordRecoveryComponent {
 
   request(): void {
     if (this.busy()) return;
-    this.error.set('');
+    this.reportError('');
     if (this.requestForm.invalid) {
-      this.error.set('Ingresa un correo electrónico válido.');
+      this.reportError('Ingresa un correo electrónico válido.');
       return;
     }
     this.busy.set(true);
     this.auth.requestPasswordReset(this.requestForm.controls.email.value)
       .pipe(finalize(() => this.busy.set(false))).subscribe({
-        next: () => this.success.set('Si existe una cuenta activa con ese correo, recibirás un enlace. Revisa también el correo no deseado.'),
-        error: () => this.error.set('No fue posible procesar la solicitud. Intenta nuevamente.')
+        next: () => this.reportSuccess('Si existe una cuenta activa con ese correo, recibirás un enlace. Revisa también el correo no deseado.'),
+        error: () => this.reportError('No fue posible procesar la solicitud. Intenta nuevamente.')
       });
   }
 
   complete(): void {
     if (this.busy()) return;
-    this.error.set('');
+    this.reportError('');
     const {password, confirmation} = this.resetForm.getRawValue();
     if (!/^[A-Za-z0-9_-]{43}$/.test(this.token)) {
-      this.error.set('El enlace no es válido. Solicita uno nuevo.');
+      this.reportError('El enlace no es válido. Solicita uno nuevo.');
       return;
     }
     if (this.resetForm.invalid || !password.trim() || new TextEncoder().encode(password).length > 72) {
-      this.error.set('La contraseña debe tener al menos 8 caracteres y máximo 72 bytes.');
+      this.reportError('La contraseña debe tener al menos 8 caracteres y máximo 72 bytes.');
       return;
     }
     if (password !== confirmation) {
-      this.error.set('Las contraseñas no coinciden.');
+      this.reportError('Las contraseñas no coinciden.');
       return;
     }
     this.busy.set(true);
@@ -107,9 +118,9 @@ export class StaffPasswordRecoveryComponent {
         next: () => {
           this.resetForm.reset();
           this.show.set(false);
-          this.success.set('Contraseña actualizada. Ya puedes iniciar sesión con tu nueva contraseña.');
+          this.reportSuccess('Contraseña actualizada. Ya puedes iniciar sesión con tu nueva contraseña.');
         },
-        error: err => this.error.set(err.status === 400 ? 'El enlace no es válido o venció. Solicita uno nuevo.' : 'No fue posible cambiar la contraseña. Intenta nuevamente.')
+        error: err => this.reportError(err.status === 400 ? 'El enlace no es válido o venció. Solicita uno nuevo.' : 'No fue posible cambiar la contraseña. Intenta nuevamente.')
       });
   }
 }
