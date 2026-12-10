@@ -1,3 +1,5 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 ﻿import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -35,7 +37,7 @@ import { SchoolGroupService } from './school-group.service';
 @Component({
   selector: 'app-school-groups',
   templateUrl: './school-groups.component.html',
-  imports: [
+  imports: [FeedbackDirective, ActionIconComponent, 
     ReactiveFormsModule,
     RowComponent,
     ColComponent,
