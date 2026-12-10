@@ -317,6 +317,7 @@ export class GuardiansComponent implements OnInit {
   createGuardian(): void {
     if (this.guardianForm.invalid) {
       this.guardianForm.markAllAsTouched();
+      this.feedback.notify('warning','Revisa los campos obligatorios o inválidos antes de guardar.');
       return;
     }
 
@@ -586,6 +587,7 @@ export class GuardiansComponent implements OnInit {
   createRelationship(): void {
     if (this.relationshipForm.invalid) {
       this.relationshipForm.markAllAsTouched();
+      this.feedback.notify('warning','Revisa los campos obligatorios o inválidos antes de guardar.');
       return;
     }
 
