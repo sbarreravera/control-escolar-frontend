@@ -123,7 +123,7 @@
           [class.alert-warning]="notificationMessageIsError()"
           role="status"
         >
-          <div>{{ message }}</div>
+          <div [appFeedback]="notificationMessageIsError() ? 'warning' : 'success'">{{ message }}</div>
           @if (showIosNotificationGuide()) {
             <a
               class="btn btn-sm btn-outline-dark mt-3"
@@ -192,7 +192,7 @@
                 </div>
               </div>
             } @else if (highlightedErrorMessage()) {
-              <div class="alert alert-warning mb-0" role="alert">
+              <div class="alert alert-warning mb-0" role="alert" appFeedback="warning">
                 {{ highlightedErrorMessage() }}
               </div>
             }
@@ -393,7 +393,7 @@
           </div>
 
           @if (historyErrorMessage()) {
-            <div class="alert alert-danger history-alert" role="alert">
+            <div class="alert alert-danger history-alert" role="alert" appFeedback="error">
               {{ historyErrorMessage() }}
             </div>
           }
