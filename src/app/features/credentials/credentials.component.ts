@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -48,7 +49,7 @@ import {
 @Component({
   selector: 'app-credentials',
   templateUrl: './credentials.component.html',
-  imports: [
+  imports: [FeedbackDirective, 
     DatePipe,
     ReactiveFormsModule,
     RowComponent,
