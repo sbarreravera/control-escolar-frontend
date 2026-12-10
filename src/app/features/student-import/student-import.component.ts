@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { DOCUMENT } from '@angular/common';
 import {
   HttpErrorResponse,
@@ -43,7 +44,7 @@ import { StudentImportService } from './student-import.service';
 @Component({
   selector: 'app-student-import',
   templateUrl: './student-import.component.html',
-  imports: [
+  imports: [FeedbackDirective, 
     ReactiveFormsModule,
     RowComponent,
     ColComponent,
