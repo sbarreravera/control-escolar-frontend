@@ -35,7 +35,7 @@
 }
 .password-field { position: relative; min-width: 0; width: 100%; }
 .password-field > input { padding-inline-end: 3rem !important; }
-.swal2-container { z-index: 2100 !important; }
+.swal2-container { z-index: 3000 !important; }
 .swal2-popup { font-family: inherit; }
 [data-coreui-theme="dark"] .swal2-popup {
   background: var(--cui-body-bg, #212631);
