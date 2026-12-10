@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { ActionIconComponent } from '../../core/ui/action-icon.component';
 ﻿import { HttpErrorResponse } from '@angular/common/http';
@@ -48,6 +49,8 @@ import { AcademicCycleService } from './academic-cycle.service';
   ]
 })
 export class AcademicCyclesComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -175,7 +178,7 @@ export class AcademicCyclesComponent implements OnInit {
     this.errorMessage.set(null);
   }
 
-  deleteAcademicCycle(academicCycle: AcademicCycle): void {
+  async deleteAcademicCycle(academicCycle: AcademicCycle): Promise<void> {
     if (academicCycle.hasGroups) {
       this.errorMessage.set(
         `No se puede eliminar ${academicCycle.name} porque ya tiene grados o grupos asociados.`
@@ -183,7 +186,7 @@ export class AcademicCyclesComponent implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       `¿Eliminar el ciclo escolar ${academicCycle.name}? Esta acción no se puede deshacer.`
     );
 
