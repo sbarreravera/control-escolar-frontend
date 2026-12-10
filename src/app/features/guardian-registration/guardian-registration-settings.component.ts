@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -14,6 +15,8 @@ import { GuardianRegistrationService } from './guardian-registration.service';
   templateUrl: './guardian-registration-settings.component.html'
 })
 export class GuardianRegistrationSettingsComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly authService = inject(AuthService);
   private readonly registrationService = inject(GuardianRegistrationService);
@@ -86,12 +89,12 @@ export class GuardianRegistrationSettingsComponent implements OnInit {
       });
   }
 
-  rotateToken(): void {
+  async rotateToken(): Promise<void> {
     const schoolId = this.schoolId();
     if (schoolId === null || this.rotating()) {
       return;
     }
-    if (!window.confirm(
+    if (!await this.feedback.confirm(
       'Se generará un enlace nuevo y el anterior dejará de funcionar. ¿Continuar?'
     )) {
       return;
