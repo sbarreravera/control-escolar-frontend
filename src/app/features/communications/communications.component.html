@@ -526,12 +526,10 @@
                 <button
                   *ngIf="item.status === 'SCHEDULED'"
                   type="button"
-                  class="btn btn-sm btn-outline-danger me-1"
+                  class="table-action-icon btn btn-sm btn-outline-danger me-1"
                   (click)="cancelScheduled(item)"
-                >Cancelar</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="duplicate(item)">
-                  Duplicar
-                </button>
+                 aria-label="Cancelar aviso" title="Cancelar aviso"><app-action-icon name="close"/></button>
+                <button type="button" class="table-action-icon btn btn-sm btn-outline-secondary" (click)="duplicate(item)" aria-label="Duplicar aviso" title="Duplicar aviso"><app-action-icon name="copy"/></button>
               </td>
             </tr>
             <tr *ngIf="filteredHistory.length === 0">
