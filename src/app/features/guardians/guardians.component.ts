@@ -1,3 +1,5 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { ActionIconComponent } from '../../core/ui/action-icon.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -60,7 +62,7 @@ import { downloadDirectory } from '../directory/directory-download';
   selector: 'app-guardians',
   templateUrl: './guardians.component.html',
   styleUrl: './guardians.component.scss',
-  imports: [
+  imports: [FeedbackDirective, ActionIconComponent, 
     ReactiveFormsModule,
     ExcelExportButtonComponent,
     GuardianNotificationInvitationComponent,
