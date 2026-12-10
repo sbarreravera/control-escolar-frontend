@@ -33,10 +33,11 @@ describe('school user passwords', () => {
     expect(form.valid).toBe(true);
   });
 
-  it('generates 16 character passwords with all four character categories', () => {
+  it('generates readable 13 character passwords with two blocks and one hyphen', () => {
     for (let i = 0; i < 30; i++) {
       const password = generatePassword();
-      expect(password).toHaveLength(16);
+      expect(password).toHaveLength(13);
+      expect(password).toMatch(/^[A-HJ-NP-Z][a-hjkmnp-z]{3}[2-9]{2}-[A-HJ-NP-Z][a-hjkmnp-z]{3}[2-9]{2}$/);
       expect(passwordStrength(password)).toBe('strong');
       expect(passwordPolicy(new FormControl(password))).toBeNull();
     }
