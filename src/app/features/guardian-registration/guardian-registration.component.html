@@ -246,7 +246,7 @@
               <div class="contact-grid">
                 <div class="registration-field">
                   <label class="form-label" for="guardianNewPassword">Contraseña</label>
-                  <input
+                  <div class="password-field"><input #passwordField1
                     id="guardianNewPassword"
                     class="form-control"
                     type="password"
@@ -255,11 +255,11 @@
                     autocomplete="new-password"
                     [value]="password()"
                     (input)="updatePassword($event)"
-                  />
+                  /><app-password-eye [field]="passwordField1"/></div>
                 </div>
                 <div class="registration-field">
                   <label class="form-label" for="guardianConfirmPassword">Confirmar</label>
-                  <input
+                  <div class="password-field"><input #passwordField2
                     id="guardianConfirmPassword"
                     class="form-control"
                     type="password"
@@ -268,7 +268,7 @@
                     autocomplete="new-password"
                     [value]="passwordConfirmation()"
                     (input)="updatePasswordConfirmation($event)"
-                  />
+                  /><app-password-eye [field]="passwordField2"/></div>
                 </div>
               </div>
             </div>
