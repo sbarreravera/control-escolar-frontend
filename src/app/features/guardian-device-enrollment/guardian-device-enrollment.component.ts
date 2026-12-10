@@ -1,3 +1,6 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
+import { FeedbackService } from '../../core/ui/feedback.service';
+import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -25,10 +28,16 @@ import {
 @Component({
   selector: 'app-guardian-device-enrollment',
   standalone: true,
-  imports: [CommonModule],
+  imports: [PasswordEyeComponent, FeedbackDirective, CommonModule],
   templateUrl: './guardian-device-enrollment.component.html'
 })
 export class GuardianDeviceEnrollmentComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+  private reportError(message:string | null):void {
+    this.errorMessage.set(message);
+    if(message) this.feedback.notify('error',message);
+  }
+
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -83,7 +92,7 @@ export class GuardianDeviceEnrollmentComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     if (!this.enrollmentToken) {
-      this.errorMessage.set('El enlace de acceso está incompleto.');
+      this.reportError('El enlace de acceso está incompleto.');
       this.loading.set(false);
       return;
     }
@@ -105,7 +114,7 @@ export class GuardianDeviceEnrollmentComponent implements OnInit {
         await this.router.navigate(['/guardian'], { replaceUrl: true });
       }
     } catch (error: unknown) {
-      this.errorMessage.set(this.resolveStatusErrorMessage(error));
+      this.reportError(this.resolveStatusErrorMessage(error));
     } finally {
       this.loading.set(false);
     }
@@ -141,7 +150,7 @@ export class GuardianDeviceEnrollmentComponent implements OnInit {
     }
 
     this.processing.set(true);
-    this.errorMessage.set(null);
+    this.reportError(null);
     this.notificationWarning.set(null);
     this.helpPlaceholder.set(null);
 
@@ -158,13 +167,14 @@ export class GuardianDeviceEnrollmentComponent implements OnInit {
 
       this.activation.set(activation);
       this.completed.set(true);
+      this.feedback.notify('success','Tu acceso quedó confirmado.');
     } catch (error: unknown) {
       if (error instanceof HttpErrorResponse && error.status === 409) {
         this.invitation.update(current => current === null
           ? null
           : { ...current, status: 'USED' });
       }
-      this.errorMessage.set(this.resolveCompletionErrorMessage(error));
+      this.reportError(this.resolveCompletionErrorMessage(error));
     } finally {
       this.processing.set(false);
     }
@@ -213,13 +223,13 @@ export class GuardianDeviceEnrollmentComponent implements OnInit {
 
   private validatePassword(): boolean {
     if (this.password().length < 8 || this.password().length > 72) {
-      this.errorMessage.set(
+      this.reportError(
         'La contraseña debe tener entre 8 y 72 caracteres.'
       );
       return false;
     }
     if (this.password() !== this.passwordConfirmation()) {
-      this.errorMessage.set('Las contraseñas no coinciden.');
+      this.reportError('Las contraseñas no coinciden.');
       return false;
     }
     return true;
