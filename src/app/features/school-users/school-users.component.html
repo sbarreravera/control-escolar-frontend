@@ -10,19 +10,15 @@
 </div>
 
 @if (errorMessage()) {
-  <div
-    class="alert alert-danger"
-    role="alert"
-  >
+  <div class="alert alert-danger"
+    role="alert" appFeedback="error">
     {{ errorMessage() }}
   </div>
 }
 
 @if (successMessage()) {
-  <div
-    class="alert alert-success"
-    role="status"
-  >
+  <div class="alert alert-success"
+    role="status" appFeedback="success">
     {{ successMessage() }}
   </div>
 }
@@ -105,10 +101,9 @@
               <div class="mb-3">
                 <label class="form-label" for="schoolUserPassword">{{ editing() ? 'Nueva contraseña' : 'Contraseña temporal' }}</label>
                 <div class="input-group">
-                  <input id="schoolUserPassword" class="form-control" [type]="showPassword() ? 'text' : 'password'"
-                    formControlName="password" autocomplete="new-password" />
-                  <button class="btn btn-outline-secondary" type="button" (click)="showPassword.set(!showPassword())"
-                    [attr.aria-pressed]="showPassword()">{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button>
+                  <div class="password-field"><input #passwordField1 id="schoolUserPassword" class="form-control" [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password" autocomplete="new-password" /><app-password-eye [field]="passwordField1" [shown]="showPassword()" (toggled)="showPassword.set($event)"/></div>
+                  
                 </div>
                 <button class="btn btn-outline-primary btn-sm mt-2" type="button" (click)="generateSuggestedPassword(false)">
                   Generar contraseña segura
@@ -150,8 +145,8 @@
               </div>
               <div class="mb-4">
                 <label class="form-label" for="schoolUserPasswordConfirm">Confirmar contraseña</label>
-                <input id="schoolUserPasswordConfirm" class="form-control" [type]="showPassword() ? 'text' : 'password'"
-                  formControlName="confirmPassword" autocomplete="new-password" />
+                <div class="password-field"><input #passwordField2 id="schoolUserPasswordConfirm" class="form-control" [type]="showPassword() ? 'text' : 'password'"
+                  formControlName="confirmPassword" autocomplete="new-password" /><app-password-eye [field]="passwordField2" [shown]="showPassword()" (toggled)="showPassword.set($event)"/></div>
                 @if (userForm.hasError('passwordMismatch') && (userForm.controls.confirmPassword.dirty || userForm.controls.confirmPassword.touched)) {
                   <div class="text-danger small mt-1">Las contraseñas no coinciden.</div>
                 } @else if (userForm.controls.password.value && userForm.controls.confirmPassword.value === userForm.controls.password.value) {
@@ -450,23 +445,19 @@
                           @if (user.editable) {
                             <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
                               <button
-                                class="btn btn-sm btn-outline-primary"
+                                class="table-action-icon btn btn-sm btn-outline-primary"
                                 type="button"
                                 [disabled]="busyUserId() === user.id"
                                 (click)="editUser(user)"
-                              >
-                                Editar
-                              </button>
+                               aria-label="Editar" title="Editar"><app-action-icon name="edit"/></button>
 
                               @if (user.archivable) {
                                 <button
-                                  class="btn btn-sm btn-outline-danger"
+                                  class="table-action-icon btn btn-sm btn-outline-danger"
                                   type="button"
                                   [disabled]="busyUserId() === user.id"
                                   (click)="requestArchive(user)"
-                                >
-                                  Eliminar usuario
-                                </button>
+                                 aria-label="Eliminar usuario" title="Eliminar usuario"><app-action-icon name="delete"/></button>
                               }
                             </div>
                           } @else {
@@ -476,13 +467,11 @@
                           }
                         } @else if (user.restorable) {
                           <button
-                            class="btn btn-sm btn-outline-success"
+                            class="table-action-icon btn btn-sm btn-outline-success"
                             type="button"
                             [disabled]="busyUserId() === user.id"
                             (click)="requestRestore(user)"
-                          >
-                            Restaurar usuario
-                          </button>
+                           aria-label="Restaurar usuario" title="Restaurar usuario"><app-action-icon name="restore"/></button>
                         }
                       </td>
                     </tr>
@@ -595,10 +584,9 @@
           <div class="mb-3">
             <label class="form-label" for="restorePassword">Nueva contraseña temporal</label>
             <div class="input-group">
-              <input id="restorePassword" class="form-control" [type]="showRestorePassword() ? 'text' : 'password'"
-                formControlName="password" autocomplete="new-password" />
-              <button class="btn btn-outline-secondary" type="button" (click)="showRestorePassword.set(!showRestorePassword())"
-                [attr.aria-pressed]="showRestorePassword()">{{ showRestorePassword() ? 'Ocultar' : 'Mostrar' }}</button>
+              <div class="password-field"><input #passwordField3 id="restorePassword" class="form-control" [type]="showRestorePassword() ? 'text' : 'password'"
+                formControlName="password" autocomplete="new-password" /><app-password-eye [field]="passwordField3" [shown]="showRestorePassword()" (toggled)="showRestorePassword.set($event)"/></div>
+              
             </div>
             <button class="btn btn-outline-primary btn-sm mt-2" type="button" (click)="generateSuggestedPassword(true)">
               Generar contraseña segura
@@ -640,8 +628,8 @@
           </div>
           <div class="mb-4">
             <label class="form-label" for="restorePasswordConfirm">Confirmar contraseña</label>
-            <input id="restorePasswordConfirm" class="form-control" [type]="showRestorePassword() ? 'text' : 'password'"
-              formControlName="confirmPassword" autocomplete="new-password" />
+            <div class="password-field"><input #passwordField4 id="restorePasswordConfirm" class="form-control" [type]="showRestorePassword() ? 'text' : 'password'"
+              formControlName="confirmPassword" autocomplete="new-password" /><app-password-eye [field]="passwordField4" [shown]="showRestorePassword()" (toggled)="showRestorePassword.set($event)"/></div>
             @if (restoreForm.hasError('passwordMismatch') && (restoreForm.controls.confirmPassword.dirty || restoreForm.controls.confirmPassword.touched)) {
               <div class="text-danger small mt-1">Las contraseñas no coinciden.</div>
             } @else if (restoreForm.controls.password.value && restoreForm.controls.confirmPassword.value === restoreForm.controls.password.value) {
