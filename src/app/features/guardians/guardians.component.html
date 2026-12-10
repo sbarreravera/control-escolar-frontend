@@ -1,4 +1,4 @@
-<div class="mb-4">
+<div class="guardian-heading mb-4"><div>
   <h1 class="h3 mb-1">
     Tutores
   </h1>
@@ -6,7 +6,8 @@
   <p class="text-body-secondary mb-0">
     Administra los tutores de {{ schoolName() }}
     y relaciónalos con sus alumnos.
-  </p>
+  </p></div>
+  <button type="button" class="btn btn-primary" (click)="openCreateGuardian()" [disabled]="submittingGuardian()">+ Nuevo tutor</button>
 </div>
 
 @if (errorMessage()) {
@@ -36,8 +37,8 @@
     </c-card-body>
   </c-card>
 } @else {
-  <c-row>
-    <c-col lg="5" class="mb-4">
+  @if (showGuardianForm()) {
+    <div class="guardian-form mb-4">
       <c-card>
         <c-card-header>
           <strong>
@@ -185,7 +186,7 @@
                 }
               </button>
 
-              @if (editingGuardianId() !== null) {
+              @if (showGuardianForm()) {
                 <button
                   cButton
                   color="secondary"
@@ -201,33 +202,74 @@
           </form>
         </c-card-body>
       </c-card>
-    </c-col>
 
-    <c-col lg="7" class="mb-4">
+    </div>
+  }
+  <div class="mb-4">
       <c-card>
         <c-card-header>
-          <strong>Tutores registrados</strong>
+          <strong>Directorio de tutores</strong> <span class="small text-body-secondary ms-2">{{ directoryTotal() }} tutores</span>
         </c-card-header>
 
         <c-card-body>
-          @if (guardians().length === 0) {
+          <div class="guardian-filters" [formGroup]="directoryForm">
+            <div class="search-field">
+              <label for="guardianSearch" class="form-label">Buscar</label>
+              <input id="guardianSearch" type="search" class="form-control" formControlName="search"
+                maxlength="150" placeholder="Tutor, alumno o matrícula" (input)="onDirectorySearch()" />
+            </div>
+            <div>
+              <label for="guardianCycle" class="form-label">Ciclo escolar</label>
+              <select id="guardianCycle" class="form-select" formControlName="academicCycleId" (change)="onDirectoryCycle()">
+                <option [ngValue]="0">Todos los ciclos</option>
+                @for (cycle of directoryOptions().cycles; track cycle.id) {
+                  <option [ngValue]="cycle.id">{{ cycle.name }}{{ cycle.active ? '' : ' (inactivo)' }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="guardianGroup" class="form-label">Grado y grupo</label>
+              <select id="guardianGroup" class="form-select" formControlName="schoolGroupId"
+                [attr.disabled]="directoryForm.controls.academicCycleId.value === 0 ? '' : null" (change)="loadDirectory(0)">
+                <option [ngValue]="0">{{ directoryForm.controls.academicCycleId.value ? 'Todos los grupos' : 'Elige un ciclo' }}</option>
+                @for (group of directoryGroups(); track group.id) {
+                  <option [ngValue]="group.id">{{ group.gradeName }} · {{ group.groupName }}{{ group.active ? '' : ' (inactivo)' }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label for="guardianStatus" class="form-label">Estado del tutor</label>
+              <select id="guardianStatus" class="form-select" formControlName="active" (change)="loadDirectory(0)">
+                <option value="all">Todos</option><option value="active">Activos</option><option value="inactive">Inactivos</option>
+              </select>
+            </div>
+          </div>
+          <div class="guardian-actions mb-3">
+            <button type="button" class="btn btn-outline-secondary" (click)="clearDirectory()">Limpiar filtros</button>
+            <app-excel-export-button [disabled]="!canExportDirectory()" [exporting]="exporting()" (download)="exportDirectory()" />
+          </div>
+          @if (directoryError()) { <div class="alert alert-danger" role="alert">{{ directoryError() }}</div> }
+          @if (directoryLoading()) {
+            <div class="text-center py-5" role="status">Cargando tutores...</div>
+          } @else if (directoryRows().length === 0) {
             <div class="text-center py-5">
               <h2 class="h5">
-                Aún no hay tutores
+                No encontramos tutores
               </h2>
 
               <p class="text-body-secondary mb-0">
-                Registra el primer tutor para poder
-                vincularlo con un alumno.
+                Prueba otra búsqueda o limpia los filtros.
               </p>
             </div>
           } @else {
             <div class="table-responsive">
-              <table class="table align-middle mb-0">
+              <table class="table table-hover align-middle mb-0 guardian-directory-table">
                 <thead>
                   <tr>
                     <th>Tutor</th>
                     <th>Contacto</th>
+                    <th>Alumnos vinculados</th>
+                    <th>Ciclo / Grado y grupo</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                   </tr>
@@ -235,9 +277,10 @@
 
                 <tbody>
                   @for (
-                    guardian of guardians();
-                    track guardian.id
+                    row of directoryRows();
+                    track row.guardian.id
                   ) {
+                    @let guardian = row.guardian;
                     <tr>
                       <td>
                         <strong>
@@ -274,6 +317,16 @@
                         }
                       </td>
 
+                      <td>
+                        @for (student of row.students; track student.id) {
+                          <div class="linked-student"><strong>{{ student.name }}</strong><div class="small text-body-secondary">{{ student.enrollmentNumber }}</div></div>
+                        } @empty { <span class="text-body-secondary">Sin alumnos en la selección</span> }
+                      </td>
+                      <td>
+                        @for (student of row.students; track student.id) {
+                          <div class="linked-student">{{ student.cycle || 'Sin ciclo' }}<div class="small">{{ student.grade || '—' }} {{ student.group || '' }}</div></div>
+                        } @empty { <span class="text-body-secondary">—</span> }
+                      </td>
                       <td>
                         @if (guardian.active) {
                           <span class="badge text-bg-success">
@@ -329,10 +382,28 @@
               </table>
             </div>
           }
+          <div class="guardian-footer mt-3">
+            <span class="small text-body-secondary" aria-live="polite">{{ directoryTotal() }} tutores encontrados</span>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="directoryLoading() || directoryPage()===0" (click)="loadDirectory(directoryPage()-1)">Anterior</button>
+              <span class="small">Página {{ directoryPages() ? directoryPage()+1 : 0 }} de {{ directoryPages() }}</span>
+              <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="directoryLoading() || directoryPage()+1>=directoryPages()" (click)="loadDirectory(directoryPage()+1)">Siguiente</button>
+            </div>
+            <div class="d-flex align-items-center gap-2"><label for="guardianPageSize" class="small">Filas por página</label>
+              <select id="guardianPageSize" class="form-select form-select-sm w-auto" [value]="directorySize()" (change)="changeDirectorySize($event)">
+                <option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option>
+              </select>
+            </div>
+          </div>
         </c-card-body>
       </c-card>
-    </c-col>
-  </c-row>
+
+  </div>
+  <button type="button" class="btn btn-outline-primary mb-3" [attr.aria-expanded]="showManagement()" (click)="showManagement.set(!showManagement())">
+    {{ showManagement() ? 'Ocultar vinculaciones y notificaciones' : 'Administrar vinculaciones y notificaciones' }}
+  </button>
+  @if (showManagement()) {
+
 
   <app-guardian-notification-invitation [guardians]="guardians()">
   </app-guardian-notification-invitation>
@@ -622,4 +693,5 @@
       }
     </c-card-body>
   </c-card>
+  }
 }
