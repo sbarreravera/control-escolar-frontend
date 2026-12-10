@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,7 +16,7 @@ import { GuardianPortalService } from '../guardian-home/guardian-portal.service'
 @Component({
   selector: 'app-guardian-communications',
   standalone: true,
-  imports: [],
+  imports: [FeedbackDirective],
   templateUrl: './guardian-communications.component.html',
   styleUrl: './guardian-communications.component.scss'
 })
