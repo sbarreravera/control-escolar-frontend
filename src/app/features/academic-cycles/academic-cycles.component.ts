@@ -137,6 +137,7 @@ export class AcademicCyclesComponent implements OnInit {
   saveAcademicCycle(): void {
     if (this.academicCycleForm.invalid) {
       this.academicCycleForm.markAllAsTouched();
+      this.feedback.notify('warning','Revisa los campos obligatorios o inválidos antes de guardar.');
       return;
     }
 
