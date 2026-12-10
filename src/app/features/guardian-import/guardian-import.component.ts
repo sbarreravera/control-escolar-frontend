@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { DOCUMENT } from '@angular/common';
 import {
   HttpErrorResponse,
@@ -31,7 +32,7 @@ import { GuardianImportService } from './guardian-import.service';
 @Component({
   selector: 'app-guardian-import',
   templateUrl: './guardian-import.component.html',
-  imports: [
+  imports: [FeedbackDirective, 
     RowComponent,
     ColComponent,
     CardComponent,
