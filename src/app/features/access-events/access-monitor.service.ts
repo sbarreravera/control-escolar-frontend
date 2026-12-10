@@ -13,11 +13,20 @@ export class AccessMonitorService {
   private readonly http = inject(HttpClient);
 
   findPage(query: AccessMonitorQuery): Observable<AccessMonitorPage> {
+    const params = this.filterParams(query).set('page', query.page).set('size', query.size);
+    return this.http.get<AccessMonitorPage>('/api/v1/access-events/monitor', { params });
+  }
+
+  exportExcel(query: Omit<AccessMonitorQuery, 'page' | 'size'>): Observable<Blob> {
+    return this.http.get('/api/v1/access-events/monitor/export', {
+      params: this.filterParams(query), responseType: 'blob'
+    });
+  }
+
+  private filterParams(query: Omit<AccessMonitorQuery, 'page' | 'size'>): HttpParams {
     let params = new HttpParams()
       .set('schoolId', query.schoolId)
-      .set('date', query.date)
-      .set('page', query.page)
-      .set('size', query.size);
+      .set('date', query.date);
 
     if (query.search) {
       params = params.set('search', query.search);
@@ -32,10 +41,7 @@ export class AccessMonitorService {
       params = params.set('eventType', query.eventType);
     }
 
-    return this.http.get<AccessMonitorPage>(
-      '/api/v1/access-events/monitor',
-      { params }
-    );
+    return params;
   }
 
   findFilters(schoolId: number): Observable<AccessMonitorFilterOptions> {
