@@ -77,6 +77,7 @@ export interface Communication {
   id: number;
   schoolId: number;
   createdByName: string;
+  createdById: number;
   type: CommunicationType;
   category: CommunicationCategory;
   priority: CommunicationPriority;
