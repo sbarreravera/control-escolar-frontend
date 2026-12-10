@@ -13,6 +13,18 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
+    path: 'recover-password',
+    loadComponent: () => import('./views/pages/login/staff-password-recovery.component')
+      .then(module => module.StaffPasswordRecoveryComponent),
+    data: { title: 'Recuperar contraseña del personal' }
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./views/pages/login/staff-password-recovery.component')
+      .then(module => module.StaffPasswordRecoveryComponent),
+    data: { title: 'Restablecer contraseña del personal' }
+  },
+  {
     path: 'activate-notifications',
     loadComponent: () =>
       import(
