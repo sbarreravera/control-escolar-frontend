@@ -21,3 +21,23 @@
 // We use those styles to show code examples, you should remove them in your application.
 @use "examples";
 
+
+/* Shared action and password controls. */
+.btn.table-action-icon {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: .35rem .45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.password-field { position: relative; min-width: 0; width: 100%; }
+.password-field > input { padding-inline-end: 3rem !important; }
+.swal2-container { z-index: 2100 !important; }
+.swal2-popup { font-family: inherit; }
+[data-coreui-theme="dark"] .swal2-popup {
+  background: var(--cui-body-bg, #212631);
+  color: var(--cui-body-color, #fff);
+}
