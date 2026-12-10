@@ -111,6 +111,9 @@
         Esta consulta no genera notificaciones.
       </p>
       <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-success btn-sm" [disabled]="exporting() || loading() || !filterForm.controls.date.value" (click)="exportExcel()">
+          {{ exporting() ? 'Exportando...' : 'Exportar a Excel' }}
+        </button>
         <button type="button" class="btn btn-outline-secondary btn-sm"
           (click)="chooseToday()">Hoy</button>
         <button type="button" class="btn btn-primary btn-sm"
@@ -120,6 +123,9 @@
       </div>
     </div>
 
+    @if (exportError()) {
+      <div class="alert alert-danger" role="alert">{{ exportError() }}</div>
+    }
     @if (errorMessage()) {
       <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
     }
