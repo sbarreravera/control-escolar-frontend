@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { ActionIconComponent } from '../../core/ui/action-icon.component';
 ﻿import { HttpErrorResponse } from '@angular/common/http';
@@ -50,6 +51,8 @@ import { SchoolGroupService } from './school-group.service';
   ]
 })
 export class SchoolGroupsComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -181,12 +184,12 @@ export class SchoolGroupsComponent implements OnInit {
     this.resetForm(academicCycleId);
   }
 
-  deleteSchoolGroup(schoolGroup: SchoolGroup): void {
+  async deleteSchoolGroup(schoolGroup: SchoolGroup): Promise<void> {
     if (schoolGroup.hasStudents || this.deletingGroupId() !== null) {
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await this.feedback.confirm(
       `¿Eliminar ${schoolGroup.gradeName} ${schoolGroup.groupName}? Esta acción no se puede deshacer.`
     );
 
