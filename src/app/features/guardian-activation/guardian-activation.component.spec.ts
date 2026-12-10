@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -66,15 +67,15 @@ describe('GuardianActivationComponent', () => {
       .toBe('Persona de Prueba 1');
   });
 
-  it('generates one-time links for the selected guardians', () => {
+  it('generates one-time links for the selected guardians', async () => {
     flushInitialLoad();
     httpTestingController
       .expectOne(request => request.url === '/api/v1/guardian-activations')
       .flush(pageResponse([statusResponse]));
 
     component.toggleGuardian(20);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    component.createInvitations();
+    vi.spyOn(FeedbackService.prototype, 'confirm').mockResolvedValue(true);
+    await component.createInvitations();
 
     const request = httpTestingController.expectOne(
       '/api/v1/guardian-activations/invitations'
@@ -151,7 +152,7 @@ describe('GuardianActivationComponent', () => {
     expect(component.allMatchingSelected()).toBe(true);
   });
 
-  it('generates an individual password recovery link', () => {
+  it('generates an individual password recovery link', async () => {
     const activatedStatus = {
       ...statusResponse,
       accountActivated: true,
@@ -161,9 +162,9 @@ describe('GuardianActivationComponent', () => {
     httpTestingController
       .expectOne(request => request.url === '/api/v1/guardian-activations')
       .flush(pageResponse([activatedStatus]));
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(FeedbackService.prototype, 'confirm').mockResolvedValue(true);
 
-    component.createPasswordReset(activatedStatus);
+    await component.createPasswordReset(activatedStatus);
 
     const resetRequest = httpTestingController.expectOne(
       '/api/v1/guardian-activations/password-reset-invitations'
