@@ -363,3 +363,6 @@
     transition: none;
   }
 }
+
+.password-eye { display: grid; place-items: center; width: 48px; border: 0; background: transparent; color: var(--cui-secondary-color); border-radius: 0 14px 14px 0; }
+.password-eye:focus-visible { outline: 2px solid var(--cui-primary); outline-offset: -3px; }
