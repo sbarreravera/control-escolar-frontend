@@ -38,10 +38,16 @@ export class StudentService {
   findPage(
     query: StudentPageQuery
   ): Observable<StudentPage> {
+    return this.http.get<StudentPage>('/api/v1/students/page', { params: this.filterParams(query).set('page',query.page).set('size',query.size) });
+  }
+
+  exportExcel(query: Omit<StudentPageQuery, 'page' | 'size'>): Observable<Blob> {
+    return this.http.get('/api/v1/students/export', {params:this.filterParams(query),responseType:'blob'});
+  }
+
+  private filterParams(query: Omit<StudentPageQuery, 'page' | 'size'>): HttpParams {
     let params = new HttpParams()
       .set('schoolId', query.schoolId)
-      .set('page', query.page)
-      .set('size', query.size)
       .set('sort', query.sort)
       .set('direction', query.direction);
 
@@ -67,10 +73,7 @@ export class StudentService {
       params = params.set('active', query.active);
     }
 
-    return this.http.get<StudentPage>(
-      '/api/v1/students/page',
-      { params }
-    );
+    return params;
   }
 
   findById(
