@@ -154,6 +154,7 @@ export class SchoolGroupsComponent implements OnInit {
   saveSchoolGroup(): void {
     if (this.schoolGroupForm.invalid) {
       this.schoolGroupForm.markAllAsTouched();
+      this.feedback.notify('warning','Revisa los campos obligatorios o inválidos antes de guardar.');
       return;
     }
 
