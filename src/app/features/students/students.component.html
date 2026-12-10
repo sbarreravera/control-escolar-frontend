@@ -150,7 +150,8 @@
         </select>
       </div>
 
-      <div class="filter-actions">
+    </div>
+      <div class="filter-actions mb-3">
         <button
           cButton
           color="secondary"
@@ -161,8 +162,9 @@
         >
           Limpiar filtros
         </button>
+        <app-excel-export-button [disabled]="loading() || filterForm.controls.search.value.trim() !== appliedSearch()" [exporting]="exporting()" (download)="exportExcel()" />
       </div>
-    </div>
+    @if (exportError()) { <div class="alert alert-danger" role="alert">{{ exportError() }}</div> }
 
     @if (loading()) {
       <div class="list-state" role="status">
