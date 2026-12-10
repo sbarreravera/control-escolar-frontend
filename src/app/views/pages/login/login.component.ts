@@ -11,7 +11,8 @@ import {
 } from '@angular/forms';
 import {
   ActivatedRoute,
-  Router
+  Router,
+  RouterLink
 } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 import {
@@ -32,6 +33,7 @@ import { AuthService } from '../../../core/auth/auth.service';
   styleUrl: './login.component.scss',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     CardComponent,
     CardBodyComponent,
     FormDirective,
@@ -49,6 +51,7 @@ export class LoginComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  readonly showPassword = signal(false);
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
