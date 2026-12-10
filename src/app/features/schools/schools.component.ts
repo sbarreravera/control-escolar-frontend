@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../core/ui/feedback.service';
 import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { PasswordEyeComponent } from '../../core/ui/password-eye.component';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -47,6 +48,8 @@ import { SchoolService } from './school.service';
   ]
 })
 export class SchoolsComponent implements OnInit {
+  private readonly feedback=inject(FeedbackService);
+
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly schoolService = inject(SchoolService);
@@ -142,6 +145,7 @@ export class SchoolsComponent implements OnInit {
   createSchool(): void {
     if (this.schoolForm.invalid) {
       this.schoolForm.markAllAsTouched();
+      this.feedback.notify('warning','Revisa los campos obligatorios o inválidos antes de guardar.');
       return;
     }
 
