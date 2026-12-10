@@ -75,6 +75,8 @@ export class AccessMonitorComponent implements OnInit {
 
   readonly items = signal<AccessMonitorRow[]>([]);
   readonly loading = signal(false);
+  readonly exporting = signal(false);
+  readonly exportError = signal<string | null>(null);
   readonly loadingFilters = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly filterErrorMessage = signal<string | null>(null);
@@ -198,6 +200,37 @@ export class AccessMonitorComponent implements OnInit {
           this.totalElements.set(0);
           this.totalPages.set(0);
           this.errorMessage.set(this.resolveError(error));
+        }
+      });
+  }
+
+  exportExcel(): void {
+    const schoolId = this.auth.currentUser()?.schoolId;
+    const query = this.filterForm.getRawValue();
+    if (!schoolId || !query.date || this.exporting()) return;
+    this.exporting.set(true);
+    this.exportError.set(null);
+    this.service.exportExcel({
+      schoolId, date: query.date, search: query.search.trim() || undefined,
+      academicCycleId: query.academicCycleId || undefined,
+      schoolGroupId: query.schoolGroupId || undefined,
+      eventType: query.eventType === 'all' ? undefined : query.eventType
+    }).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.exporting.set(false)))
+      .subscribe({
+        next: blob => {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'accesos-' + query.date + '.xlsx';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.exportError.set(error.status === 400
+            ? 'No se pudo exportar. Revisa los filtros o reduce la cantidad de registros.'
+            : this.resolveError(error));
         }
       });
   }
