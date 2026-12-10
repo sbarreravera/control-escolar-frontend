@@ -109,3 +109,10 @@
   .registration-section { padding: .85rem; }
   .section-heading { align-items: flex-start; }
 }
+
+.existing-account { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.85rem 1rem; border:1px solid var(--cui-border-color); border-radius:14px; }
+.existing-account p { margin:0; font-size:.85rem; color:var(--cui-body-color); line-height:1.45; }
+.existing-account-top { margin-bottom:1.25rem; background:var(--cui-tertiary-bg); }
+.existing-account-bottom { margin-top:1.25rem; }
+.existing-account-login { min-height:44px; font-weight:600; white-space:nowrap; }
+@media (max-width:520px) { .existing-account { flex-direction:column; align-items:stretch; text-align:center; } .existing-account-login { width:100%; } }
