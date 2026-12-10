@@ -24,6 +24,7 @@ import {
   UpdateSchoolUserRequest
 } from './school-user.models';
 import { SchoolUserService } from './school-user.service';
+import { generatePassword, matchingPasswords, passwordPolicy, passwordRules, passwordStrength } from './school-user-password';
 
 type UserTab = 'ACTIVE' | 'ARCHIVED';
 
@@ -73,6 +74,19 @@ export class SchoolUsersComponent implements OnInit {
     () => this.currentUser()?.schoolName ?? 'Escuela'
   );
 
+  readonly showPassword = signal(false);
+  readonly showRestorePassword = signal(false);
+  readonly passwordRules = passwordRules;
+  readonly passwordStrength = passwordStrength;
+
+  generateSuggestedPassword(restoring = false): void {
+    const form = restoring ? this.restoreForm : this.userForm;
+    const password = generatePassword();
+    form.patchValue({ password, confirmPassword: password });
+    form.controls.password.markAsDirty();
+    form.controls.confirmPassword.markAsDirty();
+  }
+
   readonly userForm = this.formBuilder.nonNullable.group({
     fullName: [
       '',
@@ -92,32 +106,31 @@ export class SchoolUsersComponent implements OnInit {
     password: [
       '',
       [
-        Validators.maxLength(72)
+        passwordPolicy
       ]
     ],
+    confirmPassword: [''],
     active: [
       true
     ]
-  });
+  }, { validators: matchingPasswords });
 
   readonly restoreForm = this.formBuilder.nonNullable.group({
     password: [
       '',
       [
         Validators.required,
-        Validators.minLength(8),
-        Validators.maxLength(72)
+        passwordPolicy
       ]
     ],
     confirmPassword: [
       '',
       [
         Validators.required,
-        Validators.minLength(8),
-        Validators.maxLength(72)
+        passwordPolicy
       ]
     ]
-  });
+  }, { validators: matchingPasswords });
 
   ngOnInit(): void {
     this.loadData();
@@ -220,6 +233,7 @@ export class SchoolUsersComponent implements OnInit {
       return;
     }
 
+    this.showPassword.set(false);
     this.editingUserId.set(user.id);
     this.errorMessage.set(null);
     this.successMessage.set(null);
@@ -228,6 +242,7 @@ export class SchoolUsersComponent implements OnInit {
       fullName: user.fullName,
       email: user.email,
       password: '',
+      confirmPassword: '',
       active: user.active
     });
 
@@ -262,21 +277,9 @@ export class SchoolUsersComponent implements OnInit {
     const formValue = this.userForm.getRawValue();
     const password = formValue.password;
 
-    if (!this.editing() && password.length < 8) {
+    if (!this.editing() && !password) {
       this.userForm.controls.password.setErrors({
-        minlength: true
-      });
-      this.userForm.controls.password.markAsTouched();
-      return;
-    }
-
-    if (
-      this.editing() &&
-      password.length > 0 &&
-      password.length < 8
-    ) {
-      this.userForm.controls.password.setErrors({
-        minlength: true
+        required: true
       });
       this.userForm.controls.password.markAsTouched();
       return;
@@ -392,6 +395,7 @@ export class SchoolUsersComponent implements OnInit {
     this.restoreCandidate.set(user);
     this.errorMessage.set(null);
     this.successMessage.set(null);
+    this.showRestorePassword.set(false);
     this.restoreForm.reset({
       password: '',
       confirmPassword: ''
@@ -400,6 +404,7 @@ export class SchoolUsersComponent implements OnInit {
 
   cancelRestore(): void {
     this.restoreCandidate.set(null);
+    this.showRestorePassword.set(false);
     this.restoreForm.reset({
       password: '',
       confirmPassword: ''
@@ -418,18 +423,7 @@ export class SchoolUsersComponent implements OnInit {
       return;
     }
 
-    const {
-      password,
-      confirmPassword
-    } = this.restoreForm.getRawValue();
-
-    if (password !== confirmPassword) {
-      this.restoreForm.controls.confirmPassword.setErrors({
-        mismatch: true
-      });
-      this.restoreForm.controls.confirmPassword.markAsTouched();
-      return;
-    }
+    const { password } = this.restoreForm.getRawValue();
 
     this.busyUserId.set(user.id);
     this.errorMessage.set(null);
@@ -510,12 +504,14 @@ export class SchoolUsersComponent implements OnInit {
   private resetForCreate(
     clearMessages = true
   ): void {
+    this.showPassword.set(false);
     this.editingUserId.set(null);
 
     this.userForm.reset({
       fullName: '',
       email: '',
       password: '',
+      confirmPassword: '',
       active: true
     });
 
