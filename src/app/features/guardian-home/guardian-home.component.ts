@@ -1,3 +1,4 @@
+import { FeedbackDirective } from '../../core/ui/feedback.directive';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
@@ -31,7 +32,7 @@ import { GuardianPortalService } from './guardian-portal.service';
 @Component({
   selector: 'app-guardian-home',
   standalone: true,
-  imports: [],
+  imports: [FeedbackDirective],
   templateUrl: './guardian-home.component.html',
   styleUrl: './guardian-home.component.scss'
 })
